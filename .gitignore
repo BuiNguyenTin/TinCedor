@@ -1,0 +1,20 @@
+# Xcode, Swift and local build products
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.app/
+*.dSYM/
+*.xcarchive/
+*.zip
+*.dmg
+
+# macOS and local secrets
+.DS_Store
+._*
+.env
+.env.*
+*.p12
+*.mobileprovision
+*.provisionprofile

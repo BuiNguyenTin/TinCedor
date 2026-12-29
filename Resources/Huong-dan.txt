@@ -1,0 +1,51 @@
+CodeMuse 1.0  •  Hướng dẫn trên macOS
+
+Bắt đầu
+
+Mở CodeMuse.app. Bản dựng này dành cho máy Mac dùng Apple Silicon, từ macOS 14. Bạn có thể kéo ứng dụng vào thư mục Ứng dụng để dễ tìm. Ứng dụng chạy ngoại tuyến, không có tài khoản hay gói thuê bao.
+
+Bấm Dán mã để thay toàn bộ ví dụ bằng nội dung trong bảng nhớ tạm. Bạn cũng có thể sửa trực tiếp ở giữa khung, kéo tệp UTF-8 vào vùng xem trước hoặc bấm Mở tệp. CodeMuse chỉ tô màu cú pháp, không chạy mã.
+
+• Bấm tên ngôn ngữ ở góc trái để tìm ngôn ngữ, hoặc chọn Nhận diện từ mã. Nếu kết quả tự động chưa đúng, hãy chọn thủ công. HTML nằm trong HTML / XML.
+• Đổi tên hiển thị cạnh nút ngôn ngữ. Thao tác này không đổi tên tệp gốc.
+• Chọn bảng màu ở Màu cú pháp. Thẻ Tự phối cho phép đổi màu từng nhóm từ và nền mã.
+• Bấm tên phông nền để chọn màu đơn, chuyển sắc, trong suốt hoặc ảnh từ máy. Với ảnh riêng, bạn có thể chỉnh độ mờ và độ tối. Ảnh riêng chỉ được giữ trong phiên làm việc hiện tại.
+• Chọn Rộng tự động để khung vừa với mã. Khi chiều rộng bị giới hạn, dòng dài sẽ tự ngắt. Số dòng ở lề trái tính theo dòng mã gốc.
+• Cuộn bảng bên phải đến Tùy chỉnh dòng. Ví dụ, nhập 2, 4-6 để tô sáng các dòng 2, 4, 5, 6 theo số dòng đang hiển thị.
+• Dùng nút mũi tên cong ở góc phải để đặt lại giao diện. Phóng to và thu nhỏ ở thanh dưới chỉ ảnh hưởng đến phần xem trước.
+
+Xuất kết quả
+
+Nút Xuất ở góc phải sẽ lưu theo định dạng đang chọn. Bấm mũi tên kế bên để đổi định dạng hoặc tỉ lệ. Nút Sao chép ảnh luôn chép PNG để dán trực tiếp vào ứng dụng khác.
+
+PNG      Ảnh sắc nét, có thể dùng nền trong suốt.
+JPEG     Ảnh nén có thanh điều chỉnh chất lượng. Phần trong suốt sẽ chuyển thành trắng.
+HTML     Trang độc lập với CSS nhúng và văn bản có thể chọn. Nền trang dùng màu CSS đơn giản, không chứa ảnh riêng.
+RTF      Văn bản với màu cú pháp để dùng trong Word, Pages hoặc Keynote. Cách hiển thị nền tùy thuộc vào ứng dụng đọc.
+
+Tỉ lệ 2× thường phù hợp với slide. Nếu cần ảnh lớn hơn, chọn 3× hoặc 4×. Với đoạn mã dài trên màn hình, có thể cuộn để xem. Ảnh xuất chứa cả phần nằm ngoài vùng nhìn thấy, trong giới hạn bộ nhớ.
+
+Phím tắt
+
+⌘N          Tạo đoạn mới
+⌘O          Mở tệp văn bản mã nguồn
+⌘S          Lưu bản sao mã nguồn
+⌘A, ⌘V      Chọn tất cả và dán tại vùng đang sửa
+⇧⌘V         Dán thay toàn bộ mã và nhận diện ngôn ngữ
+⇧⌘C         Sao chép ảnh PNG
+⇧⌘R         Sao chép RTF
+⇧⌘H         Sao chép HTML
+⌘E          Xuất tệp
+⌘0          Vừa khung
+⌘=, ⌘−      Phóng to, thu nhỏ
+⌘Z, ⇧⌘Z     Hoàn tác, làm lại
+
+Tự động hóa với Phím tắt của Apple
+
+Sau khi mở CodeMuse một lần, tìm tác vụ “Tạo ảnh mã nguồn” của CodeMuse trong ứng dụng Phím tắt. Cung cấp văn bản, ngôn ngữ (ví dụ swift, js, python hoặc sql) và tên tệp tùy chọn. Nối kết quả PNG với tác vụ lưu tệp hay sao chép vào bảng nhớ tạm. Tác vụ sử dụng giao diện đã nhớ, ngoại trừ ảnh cá nhân và tùy chỉnh số dòng.
+
+Dữ liệu và giới hạn
+
+CodeMuse nhớ thiết lập giao diện cục bộ. Bạn cần dùng ⌘S để lưu nội dung đang sửa. Khi định chia sẻ, hãy kiểm tra thông tin cá nhân, khóa API và các bí mật có trong mã.
+Mỗi đoạn có thể chứa tối đa 60.000 đơn vị UTF-16 và 2.000 dòng. Ảnh tối đa 48 triệu điểm ảnh, rộng 24.000 px và cao 32.000 px. Nếu gặp giới hạn, hãy giảm tỉ lệ hoặc chia thành nhiều đoạn.
+Bộ tô màu dùng Highlight.js 11.11.1 (BSD-3-Clause). Giấy phép kèm trong LICENSE-highlight.txt.
