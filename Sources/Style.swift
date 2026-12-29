@@ -22,7 +22,7 @@ struct Theme:Identifiable {
     var bg:NSColor { NSColor(hex:colors[0]) }
     var fg:NSColor { NSColor(hex:colors[1]) }
     var light:Bool { bg.brightnessComponent > 0.7 }
-    static let roles = ["Nền mã","Văn bản","Từ khóa","Chuỗi","Hàm","Số","Kiểu dữ liệu","Chú thích","Toán tử"]
+    static let roles = ["Code background","Text","Keywords","Strings","Functions","Numbers","Types","Comments","Operators"]
     static let bases:[Theme] = [
         ("Midnight","131525 EDF0FF C69BFF 94E6BF 7DC5FF F5B980 F6CE82 8993B1 FF8DA8"),
         ("Ember","201B1A FFEFDB FF9179 D4E68A FFC87B EBA6FB 85D9CC B49C91 F6AF8D"),
@@ -71,18 +71,18 @@ struct Backdrop:Identifiable {
         id=name; stops=colors.components(separatedBy:" "); silk=waves
     }
     static let all=[
-        Backdrop("Hoàng hôn","292075 7662EE CF86F3 FFA38B FFDE99",true),
-        Backdrop("Đại dương","0D2F77 246DE5 41B5FF 48E4DF C3FBFC",true),
-        Backdrop("Anh đào","852453 E24672 FF8698 FFB983 FFE6D0",true),
-        Backdrop("Ngọc bích","042F35 00867B 42C99B B4E282 F2F6BB",true),
-        Backdrop("Hổ phách","251B20 83471E E88536 FFB839 FFE491",true),
-        Backdrop("Bạc","161821 42475B 858DA3 CDD3DC FDFDFF",true),
-        Backdrop("Chạng vạng","111D4F 484BA5 AE80DE"),
-        Backdrop("Băng trôi","0A687B 50B7E6 C2F5F1"),
-        Backdrop("Tím khói","A99AF6 F1ACE1 F9D7DB"),
-        Backdrop("Bình minh","FB6578 FFA36C FFE7B1"),
-        Backdrop("Trà xanh","50B2A2 A9E6B5 F1F6C8"),
-        Backdrop("Than chì","0F1116 272C36 3B4250")
+        Backdrop("Sunset","292075 7662EE CF86F3 FFA38B FFDE99",true),
+        Backdrop("Ocean","0D2F77 246DE5 41B5FF 48E4DF C3FBFC",true),
+        Backdrop("Cherry Blossom","852453 E24672 FF8698 FFB983 FFE6D0",true),
+        Backdrop("Jade","042F35 00867B 42C99B B4E282 F2F6BB",true),
+        Backdrop("Amber","251B20 83471E E88536 FFB839 FFE491",true),
+        Backdrop("Silver","161821 42475B 858DA3 CDD3DC FDFDFF",true),
+        Backdrop("Twilight","111D4F 484BA5 AE80DE"),
+        Backdrop("Iceberg","0A687B 50B7E6 C2F5F1"),
+        Backdrop("Lavender","A99AF6 F1ACE1 F9D7DB"),
+        Backdrop("Sunrise","FB6578 FFA36C FFE7B1"),
+        Backdrop("Green Tea","50B2A2 A9E6B5 F1F6C8"),
+        Backdrop("Graphite","0F1116 272C36 3B4250")
     ]
 }
 enum FileKind:String,Codable,CaseIterable {
@@ -113,13 +113,13 @@ struct Style:Codable,Equatable {
     var blur:CGFloat=0,shade:CGFloat=0
     var lines=""
     var theme:Theme {
-        if let a=overrides,a.count==Theme.roles.count { return Theme(id:"Tùy chỉnh",colors:a) }
+        if let a=overrides,a.count==Theme.roles.count { return Theme(id:"Custom",colors:a) }
         return Theme.all.first(where:{$0.id==themeName}) ?? Theme.all[0]
     }
     var background:Backdrop? {
         if backdrop == -1 {return nil}
-        if backdrop == -2 {return Backdrop("Đơn sắc", customA+" "+customA)}
-        if backdrop == -3 {return Backdrop("Chuyển sắc",customA+" "+customB)}
+        if backdrop == -2 {return Backdrop("Solid Color", customA+" "+customA)}
+        if backdrop == -3 {return Backdrop("Gradient",customA+" "+customB)}
         return Backdrop.all.indices.contains(backdrop) ? Backdrop.all[backdrop] : Backdrop.all[0]
     }
     var font:NSFont { NSFont(name:fontName,size:fontSize) ?? .monospacedSystemFont(ofSize:fontSize,weight:.regular) }
@@ -138,7 +138,7 @@ func greeting(for name: String) -> String {
     )
     let day = (6..<18).contains(hour)
     let icon = day ? "☀️" : "🌙"
-    return "\(icon)  Xin chào, \(name)!"
+    return "\(icon)  Hello, \(name)!"
 }
 
 print(greeting(for: "Tin"))

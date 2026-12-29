@@ -1,7 +1,7 @@
 import Cocoa
 import SwiftUI
 
-final class MuseWindow:NSWindow {
+final class TinCodeWindow:NSWindow {
     override func mouseDown(with event:NSEvent) {
         if event.locationInWindow.y>frame.height-62 { performDrag(with:event) }
         else{ super.mouseDown(with:event) }
@@ -27,9 +27,9 @@ class Delegate:NSObject,NSApplicationDelegate,NSWindowDelegate {
         configureMenus()
         let screen=NSScreen.main?.visibleFrame ?? NSRect(x:0,y:0,width:1440,height:900)
         let rect=NSRect(x:0,y:0,width:min(1240,screen.width-32),height:min(800,screen.height-36))
-        let w=MuseWindow(contentRect:rect,styleMask:[.titled,.closable,.resizable,.miniaturizable,.fullSizeContentView],backing:.buffered,defer:false)
+        let w=TinCodeWindow(contentRect:rect,styleMask:[.titled,.closable,.resizable,.miniaturizable,.fullSizeContentView],backing:.buffered,defer:false)
         window=w;studio.window=w
-        w.title="CodeMuse";w.titleVisibility = .hidden;w.titlebarAppearsTransparent=true
+        w.title="TinCode";w.titleVisibility = .hidden;w.titlebarAppearsTransparent=true
         w.isMovableByWindowBackground=false
         w.isReleasedWhenClosed=false
         w.backgroundColor=NSColor(hex:"1B1D23")
@@ -39,7 +39,7 @@ class Delegate:NSObject,NSApplicationDelegate,NSWindowDelegate {
         self.host=host;host.sizingOptions=[];host.frame=NSRect(origin:.zero,size:w.frame.size)
         w.contentView=host
         w.center()
-        if !testing {w.setFrameAutosaveName("CodeMuseWorkspace")}
+        if !testing {w.setFrameAutosaveName("TinCodeWorkspace")}
         for type in [NSWindow.ButtonType.closeButton,.miniaturizeButton,.zoomButton]{
             if let button=w.standardWindowButton(type){button.toolTip=nil}
         }
@@ -74,7 +74,7 @@ class Delegate:NSObject,NSApplicationDelegate,NSWindowDelegate {
     @objc func smaller(){studio.zoom=max(0.15,studio.actualZoom-0.1)}
     @objc func sample(){studio.load(demo,title:"Greeting.swift",lang:"swift")}
     @objc func help(){
-        if let url=Bundle.main.url(forResource:"Huong-dan",withExtension:"txt"){NSWorkspace.shared.open(url)}
+        if let url=Bundle.main.url(forResource:"Help",withExtension:"txt"){NSWorkspace.shared.open(url)}
     }
     func configureMenus(){
         func menu(_ name:String)->NSMenu{
@@ -87,40 +87,40 @@ class Delegate:NSObject,NSApplicationDelegate,NSWindowDelegate {
             if mine{item.target=self}
         }
         func sys(_ m:NSMenu,_ title:String,_ action:String,_ k:String="",_ mod:NSEvent.ModifierFlags = .command){put(m,title,NSSelectorFromString(action),k,mod,false)}
-        let app=menu("CodeMuse")
-        sys(app,"Giới thiệu CodeMuse","orderFrontStandardAboutPanel:")
+        let app=menu("TinCode")
+        sys(app,"About TinCode","orderFrontStandardAboutPanel:")
         app.addItem(.separator())
-        sys(app,"Ẩn CodeMuse","hide:","h");sys(app,"Ẩn các ứng dụng khác","hideOtherApplications:","h",[.option,.command])
-        sys(app,"Hiện tất cả","unhideAllApplications:")
-        app.addItem(.separator());sys(app,"Thoát CodeMuse","terminate:","q")
-        let file=menu("Tệp")
-        put(file,"Đoạn mã mới",#selector(newDoc),"n")
-        put(file,"Mở tệp…",#selector(openDoc),"o")
-        put(file,"Lưu mã nguồn…",#selector(save),"s")
-        file.addItem(.separator());put(file,"Xuất tệp…",#selector(export),"e")
-        put(file,"Mở lại ví dụ",#selector(sample))
-        file.addItem(.separator());sys(file,"Đóng","performClose:","w")
-        let edit=menu("Sửa")
-        sys(edit,"Hoàn tác","undo:","z");sys(edit,"Làm lại","redo:","z",[.shift,.command])
+        sys(app,"Hide TinCode","hide:","h");sys(app,"Hide Others","hideOtherApplications:","h",[.option,.command])
+        sys(app,"Show All","unhideAllApplications:")
+        app.addItem(.separator());sys(app,"Quit TinCode","terminate:","q")
+        let file=menu("File")
+        put(file,"New Snippet",#selector(newDoc),"n")
+        put(file,"Open File…",#selector(openDoc),"o")
+        put(file,"Save Source Code…",#selector(save),"s")
+        file.addItem(.separator());put(file,"Export…",#selector(export),"e")
+        put(file,"Load Example",#selector(sample))
+        file.addItem(.separator());sys(file,"Close","performClose:","w")
+        let edit=menu("Edit")
+        sys(edit,"Undo","undo:","z");sys(edit,"Redo","redo:","z",[.shift,.command])
         edit.addItem(.separator())
-        sys(edit,"Cắt","cut:","x");sys(edit,"Sao chép","copy:","c");sys(edit,"Dán","paste:","v")
-        sys(edit,"Chọn tất cả","selectAll:","a")
+        sys(edit,"Cut","cut:","x");sys(edit,"Copy","copy:","c");sys(edit,"Paste","paste:","v")
+        sys(edit,"Select All","selectAll:","a")
         edit.addItem(.separator())
-        put(edit,"Dán thay toàn bộ mã",#selector(pasteAll),"v",[.shift,.command])
-        put(edit,"Sao chép ảnh",#selector(copyImage),"c",[.shift,.command])
-        put(edit,"Sao chép RTF",#selector(copyRTF),"r",[.shift,.command])
-        put(edit,"Sao chép HTML",#selector(copyHTML),"h",[.shift,.command])
-        let view=menu("Hiển thị")
-        put(view,"Phóng to",#selector(bigger),"=")
-        put(view,"Thu nhỏ",#selector(smaller),"-")
-        put(view,"Vừa khung",#selector(fit),"0")
-        put(view,"Đặt lại giao diện",#selector(reset))
-        sys(view,"Toàn màn hình","toggleFullScreen:","f",[.control,.command])
-        let win=menu("Cửa sổ");NSApp.windowsMenu=win
-        sys(win,"Thu nhỏ cửa sổ","performMiniaturize:","m")
-        sys(win,"Thu phóng","performZoom:")
-        let helpMenu=menu("Trợ giúp")
-        put(helpMenu,"Hướng dẫn CodeMuse",#selector(help),"/",[.shift,.command])
+        put(edit,"Paste and Replace All Code",#selector(pasteAll),"v",[.shift,.command])
+        put(edit,"Copy Image",#selector(copyImage),"c",[.shift,.command])
+        put(edit,"Copy RTF",#selector(copyRTF),"r",[.shift,.command])
+        put(edit,"Copy HTML",#selector(copyHTML),"h",[.shift,.command])
+        let view=menu("View")
+        put(view,"Zoom In",#selector(bigger),"=")
+        put(view,"Zoom Out",#selector(smaller),"-")
+        put(view,"Fit to Window",#selector(fit),"0")
+        put(view,"Reset Appearance",#selector(reset))
+        sys(view,"Toggle Full Screen","toggleFullScreen:","f",[.control,.command])
+        let win=menu("Window");NSApp.windowsMenu=win
+        sys(win,"Minimize","performMiniaturize:","m")
+        sys(win,"Zoom","performZoom:")
+        let helpMenu=menu("Help")
+        put(helpMenu,"TinCode Help",#selector(help),"/",[.shift,.command])
         NSApp.mainMenu=menus
     }
     func check() throws {

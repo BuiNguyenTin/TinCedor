@@ -12,7 +12,7 @@ final class Photo {
         let opts:[CFString:Any]=[kCGImageSourceCreateThumbnailFromImageAlways:true,kCGImageSourceCreateThumbnailWithTransform:true,kCGImageSourceThumbnailMaxPixelSize:3200]
         guard let source=CGImageSourceCreateWithURL(url as CFURL,nil),
               let img=CGImageSourceCreateThumbnailAtIndex(source,0,opts as CFDictionary) else{
-            throw MuseError.message("Không thể mở ảnh này. Hãy chọn ảnh JPEG hoặc PNG.")
+            throw TinCodeError.message("Couldn’t open this image. Try a JPEG or PNG file.")
         }
         original=img
     }
@@ -40,7 +40,7 @@ final class Photo {
 extension Studio {
     func openBackground(){
         let panel=NSOpenPanel()
-        panel.prompt="Chọn ảnh nền"
+        panel.prompt="Choose Background"
         panel.allowedContentTypes=[.png,.jpeg,.heic,.tiff,.webP]
         if panel.runModal() == .OK,let url=panel.url{
             do{ var value=doc;value.photo=try Photo(url);value.style.backdrop = -4;doc=value }

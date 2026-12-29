@@ -1,6 +1,6 @@
 import AppKit
 
-enum MuseError:LocalizedError {
+enum TinCodeError:LocalizedError {
     case message(String)
     var errorDescription:String? {switch self{case .message(let s):return s}}
 }
@@ -124,7 +124,7 @@ final class Layout {
         let w=Int(size.width)*scale, h=Int(size.height)*scale
         guard (1...4).contains(scale), w<=24000,h<=32000,w*h<=48_000_000,
             let ctx=CGContext(data:nil,width:w,height:h,bitsPerComponent:8,bytesPerRow:0,space:CGColorSpace(name:CGColorSpace.sRGB)!,bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)
-        else{throw MuseError.message("Ảnh quá lớn. Hãy giảm tỉ lệ hoặc rút ngắn đoạn mã.")}
+        else{throw TinCodeError.message("This image is too large. Lower the export scale or shorten your snippet.")}
         NSGraphicsContext.saveGraphicsState()
         ctx.translateBy(x:0,y:CGFloat(h))
         ctx.scaleBy(x:CGFloat(scale),y:-CGFloat(scale))
@@ -134,9 +134,9 @@ final class Layout {
         }
         draw()
         NSGraphicsContext.restoreGraphicsState()
-        guard let image=ctx.makeImage() else{throw MuseError.message("Không thể tạo ảnh.")}
+        guard let image=ctx.makeImage() else{throw TinCodeError.message("Couldn’t create the image.")}
         let rep=NSBitmapImageRep(cgImage:image)
-        guard let data=rep.representation(using:kind == .jpg ? .jpeg:.png,properties:[.compressionFactor:doc.style.jpegQuality]) else{throw MuseError.message("Không thể mã hóa ảnh.")}
+        guard let data=rep.representation(using:kind == .jpg ? .jpeg:.png,properties:[.compressionFactor:doc.style.jpegQuality]) else{throw TinCodeError.message("Couldn’t encode the image.")}
         return data
     }
     func rtf()throws->Data {
@@ -168,7 +168,7 @@ final class Layout {
         let lights=s.dots ? "<i></i>":""
         let font=s.fontName.filter{$0.isLetter || $0.isNumber || $0==" " || $0=="-"}
         let html="""
-        <!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
         <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
         <title>\(doc.title.escaped)</title><style>
         *{box-sizing:border-box}body{margin:0}main{max-width:\(Int(size.width))px;margin:auto;background:\(cssBg);padding:min(\(Int(s.padding))px,9vw)}

@@ -28,7 +28,7 @@ final class CodeText:NSTextView,NSTextViewDelegate {
         container.lineFragmentPadding=0;container.lineBreakMode = .byCharWrapping
         container.widthTracksTextView=false;container.heightTracksTextView=false
         delegate=self
-        setAccessibilityLabel("Mã nguồn. Nhập hoặc dán mã tại đây.")
+        setAccessibilityLabel("Source code. Type or paste your code here.")
     }
     required init?(coder:NSCoder){fatalError()}
     override func insertTab(_ sender:Any?) {insertText("    ",replacementRange:selectedRange())}
@@ -39,7 +39,7 @@ final class CodeText:NSTextView,NSTextViewDelegate {
     }
     func textView(_ textView:NSTextView,shouldChangeTextIn range:NSRange,replacementString str:String?)->Bool {
         guard let str=str,!str.isEmpty,!changing else{return true}
-        if str.utf16.count>maxCharacters || range.location==NSNotFound {studio?.tell("Đoạn mã quá dài");return false}
+        if str.utf16.count>maxCharacters || range.location==NSNotFound {studio?.tell("This snippet is too long.");return false}
         do{try validate((string as NSString).replacingCharacters(in:range,with:str));return true}
         catch{studio?.tell(error.localizedDescription);return false}
     }

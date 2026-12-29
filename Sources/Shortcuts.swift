@@ -2,12 +2,12 @@ import AppIntents
 import UniformTypeIdentifiers
 import Foundation
 struct MakeCodeImage:AppIntent {
-    static let title: LocalizedStringResource = "Tạo ảnh mã nguồn"
-    static let description = IntentDescription("Tô màu đoạn mã và trả về ảnh PNG bằng CodeMuse.")
+    static let title: LocalizedStringResource = "Create Code Image"
+    static let description = IntentDescription("Highlight a code snippet and return a PNG image using TinCode.")
     static let openAppWhenRun = false
-    @Parameter(title:"Mã nguồn") var code:String
-    @Parameter(title:"Ngôn ngữ, ví dụ swift, js, python, sql") var language:String?
-    @Parameter(title:"Tên tệp") var filename:String?
+    @Parameter(title:"Source Code") var code:String
+    @Parameter(title:"Language (e.g. swift, js, python, sql)") var language:String?
+    @Parameter(title:"Filename") var filename:String?
     @MainActor func generate(_ text:String,_ syntax:String?,_ name:String?) throws ->Data {
         let code=text.clean
         try validate(code)
@@ -21,6 +21,6 @@ struct MakeCodeImage:AppIntent {
     }
     @MainActor func perform() async throws -> some IntentResult & ReturnsValue<IntentFile>{
         let data=try generate(code,language,filename)
-        return .result(value:IntentFile(data:data,filename:"CodeMuse.png",type:.png))
+        return .result(value:IntentFile(data:data,filename:"TinCode.png",type:.png))
     }
 }

@@ -29,7 +29,7 @@ func mark(_ n:Int,_ inset:Bool,_ path:String)throws{
 let folder=CommandLine.arguments[1]
 for n in [16,32,128,256,512] {
     for k in 1...2 {
-        try mark(n*k,true,folder+"/CodeMuse.iconset/icon_\(n)x\(n)"+(k==1 ? "":"@2x")+".png")
+        try mark(n*k,true,folder+"/TinCode.iconset/icon_\(n)x\(n)"+(k==1 ? "":"@2x")+".png")
     }
 }
 try mark(128,false,folder+"/Mark.png")
@@ -42,7 +42,7 @@ func block(_ kind:String,_ payload:Data)->Data {
 }
 var chunks=Data()
 for (kind,name) in [("icp4","16x16"),("ic11","16x16@2x"),("icp5","32x32"),("ic12","32x32@2x"),("ic07","128x128"),("ic13","128x128@2x"),("ic08","256x256"),("ic14","256x256@2x"),("ic09","512x512"),("ic10","512x512@2x")]{
-    let bytes=try Data(contentsOf:URL(fileURLWithPath:folder+"/CodeMuse.iconset/icon_"+name+".png"))
+    let bytes=try Data(contentsOf:URL(fileURLWithPath:folder+"/TinCode.iconset/icon_"+name+".png"))
     chunks.append(block(kind,bytes))
 }
-try block("icns",chunks).write(to:URL(fileURLWithPath:folder+"/CodeMuse.icns"))
+try block("icns",chunks).write(to:URL(fileURLWithPath:folder+"/TinCode.icns"))

@@ -69,14 +69,14 @@ struct LanguageList:View{
     let sy=Syntax.shared
     var body:some View {
         VStack(spacing:8){
-            TextField("Tìm trong \(sy.languages.count) ngôn ngữ",text:$query).textFieldStyle(.roundedBorder)
+            TextField("Search \(sy.languages.count) languages",text:$query).textFieldStyle(.roundedBorder)
             Button{m.doc.lang=sy.detect(m.doc.code);dismiss()}label:{
-                HStack{Symbol("wand.and.stars");Text("Nhận diện từ mã");Spacer()}.contentShape(Rectangle())
+                HStack{Symbol("wand.and.stars");Text("Detect Language");Spacer()}.contentShape(Rectangle())
             }.foregroundStyle(gold).buttonStyle(.plain).padding(5)
             ScrollView{
                 LazyVStack(alignment:.leading,spacing:1){
                     if query.isEmpty{
-                        Text("Phổ biến").font(.caption).foregroundStyle(muted).padding(.vertical,4)
+                        Text("Popular").font(.caption).foregroundStyle(muted).padding(.vertical,4)
                         ForEach(sy.popular,id:\.self){id in
                             if let lang=sy.languages.first(where:{$0.id==id}){row(lang)}
                         }
@@ -101,9 +101,9 @@ struct Themes:View{
     @Environment(\.dismiss) var dismiss
     var body:some View{
         VStack(spacing:12){
-            Picker("Bộ màu",selection:$form){Text("Bảng màu").tag(0);Text("Tự phối").tag(1)}.pickerStyle(.segmented).labelsHidden()
+            Picker("Color scheme",selection:$form){Text("Themes").tag(0);Text("Custom").tag(1)}.pickerStyle(.segmented).labelsHidden()
             if form==0{
-                TextField("Tìm trong \(Theme.all.count) bảng màu",text:$query).textFieldStyle(.roundedBorder)
+                TextField("Search \(Theme.all.count) themes",text:$query).textFieldStyle(.roundedBorder)
                 ScrollView {
                     LazyVStack(spacing:5){
                         ForEach(Theme.all.filter{query.isEmpty || $0.id.localizedCaseInsensitiveContains(query)}){t in
@@ -127,7 +127,7 @@ struct Themes:View{
                     }
                 }
                 Spacer()
-                Button("Khôi phục bảng màu"){m.doc.style.overrides=nil}
+                Button("Reset Theme"){m.doc.style.overrides=nil}
             }
         }.padding(16).frame(width:306,height:430)
     }
@@ -137,22 +137,22 @@ struct SavePanel:View{
     @Environment(\.dismiss) var dismiss
     var body:some View{
         VStack(alignment:.leading,spacing:13){
-            Heading("Định dạng xuất")
+            Heading("Export Format")
             Picker("",selection:$m.doc.style.kind){ForEach(FileKind.allCases,id:\.self){k in Text(k.rawValue).tag(k)}}.labelsHidden().pickerStyle(.segmented)
             if m.doc.style.kind.image {
-                HStack{Text("Độ phân giải");Spacer();Text(resolution(m)).foregroundStyle(muted).monospacedDigit()}
+                HStack{Text("Resolution");Spacer();Text(resolution(m)).foregroundStyle(muted).monospacedDigit()}
                 Picker("",selection:$m.doc.style.scale){ForEach(1...4,id:\.self){i in Text("\(i)×").tag(i)}}.labelsHidden().pickerStyle(.segmented)
                 if m.doc.style.kind == .jpg {
-                    HStack{Text("Chất lượng");Slider(value:$m.doc.style.jpegQuality,in:0.4...1);Text("\(Int(m.doc.style.jpegQuality*100))%")}
-                    if m.doc.style.backdrop == -1 {Text("JPEG sẽ dùng nền trắng.").foregroundStyle(muted)}
+                    HStack{Text("Quality");Slider(value:$m.doc.style.jpegQuality,in:0.4...1);Text("\(Int(m.doc.style.jpegQuality*100))%")}
+                    if m.doc.style.backdrop == -1 {Text("JPEG replaces transparency with white.").foregroundStyle(muted)}
                 }
             } else{
-                Text(m.doc.style.kind == .html ? "Trang HTML có CSS nhúng và mã có thể sao chép. Nền dùng màu chuyển sắc, không nhúng ảnh cá nhân.":"Văn bản có màu cú pháp, dùng để dán vào Word hoặc Keynote.").fixedSize(horizontal:false,vertical:true).foregroundStyle(muted)
+                Text(m.doc.style.kind == .html ? "Standalone HTML with inline CSS and selectable code. Custom photos are omitted.":"Rich text with syntax colors for Word, Pages, or Keynote.").fixedSize(horizontal:false,vertical:true).foregroundStyle(muted)
             }
             HStack{
-                if !m.doc.style.kind.image { Button("Sao chép"){dismiss();m.copy(m.doc.style.kind)}.buttonStyle(Key()) }
+                if !m.doc.style.kind.image { Button("Copy"){dismiss();m.copy(m.doc.style.kind)}.buttonStyle(Key()) }
                 Spacer()
-                Button("Xuất "+m.doc.style.kind.rawValue+"…"){dismiss();DispatchQueue.main.async{m.export()}}.buttonStyle(Key(prominent:true))
+                Button("Export "+m.doc.style.kind.rawValue+"…"){dismiss();DispatchQueue.main.async{m.export()}}.buttonStyle(Key(prominent:true))
             }
         }.padding(18).frame(width:302)
     }

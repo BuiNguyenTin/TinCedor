@@ -30,7 +30,10 @@ for kind in [FileKind.png,.jpg]{
 }
 let data=try l.rtf()
 let back=try NSAttributedString(data:data,options:[.documentType:NSAttributedString.DocumentType.rtf],documentAttributes:nil)
-verify(back.string==demo,"RTF text, Vietnamese and emoji")
+verify(back.string==demo, "RTF sample round trip")
+let unicode=Snippet(code:"// Xin chào Tin! 👋",lang:"swift",title:"Unicode.swift")
+let unicodeBack=try NSAttributedString(data:Layout(unicode).rtf(),options:[.documentType:NSAttributedString.DocumentType.rtf],documentAttributes:nil)
+verify(unicodeBack.string==unicode.code, "RTF text, Vietnamese and emoji")
 let danger=Snippet(code:"<script>alert('XSS')</script>\n\t& \u{1f44b}",lang:"xml",title:"</title><script>document.write(0)</script>")
 let html=String(decoding:Layout(danger).html(),as:UTF8.self)
 verify(!html.contains("<script>") && html.contains("&lt;") && html.contains("&amp;"),"HTML escaping")

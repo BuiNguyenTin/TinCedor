@@ -1,114 +1,113 @@
-# CodeMuse
+# TinCode
 
-**Tạo ảnh từ mã nguồn ngay trên macOS.** Dán một đoạn mã, chọn màu và sao chép ảnh vào slide, tài liệu hoặc bài viết. CodeMuse có giao diện tiếng Việt, hoạt động ngoại tuyến và không yêu cầu tài khoản.
+**English** · [Tiếng Việt](README.vi.md)
 
-[Biên dịch](#build) · [Cách dùng](#usage) · [Phím tắt](#keys) · [Kiểm thử](#test) · [Cấu trúc mã nguồn](#source)
+Turn source code into an image for a slide, a blog post, or a README. TinCode is a native macOS app with an English interface. Edit directly in the preview, choose a theme, and copy a PNG without leaving the app. All processing happens on your Mac.
 
-![Cửa sổ CodeMuse với đoạn Swift ở giữa và bảng điều chỉnh màu sắc, kiểu chữ, khung ảnh bên phải](docs/editor.png)
+[Build](#build) · [Create a snippet](#snippet) · [Keyboard shortcuts](#keys) · [Tests](#tests) · [Source guide](#source)
 
-*Bạn có thể sửa mã ngay trong khung xem trước. Thanh trên dùng để mở, dán và xuất mã. Bảng bên phải điều chỉnh giao diện. Thanh dưới cho biết số dòng, kích thước ảnh xuất và độ phóng đại khi xem.*
+![TinCode showing a Swift function and the controls for syntax colors, background, typography and frame](docs/editor.png)
+
+*Edit the code in the center. The inspector on the right controls the exported image. The zoom buttons at the bottom only change the preview.*
 
 <a id="build"></a>
-## Biên dịch và mở ứng dụng
+## Build and run
 
-Đích triển khai là **macOS 14 trở lên**. Bản 1.0 đã được kiểm thử trên Apple Silicon với Swift 6.4.4 và macOS SDK 27.3. Cần bộ công cụ dòng lệnh của Xcode hoặc Xcode có sẵn trình biên dịch Swift và SDK macOS. Để tạo tác vụ cho ứng dụng Phím tắt, hãy cài Xcode tại `/Applications/Xcode.app`.
+TinCode targets **macOS 14 or later**. Version 1.1 was tested on Apple Silicon with Swift 6.4.4 and macOS SDK 27.3. Install the Xcode Command Line Tools or Xcode for the Swift compiler and macOS SDK. For Apple Shortcuts metadata, the build script looks for Xcode at `/Applications/Xcode.app`.
 
 ```sh
-git clone https://github.com/BuiNguyenTin/CodeMuse.git
-cd CodeMuse
+git clone https://github.com/BuiNguyenTin/TinCode.git
+cd TinCode
 
-# Biên dịch cho kiến trúc của máy và ký cục bộ
+# Build for this Mac and apply a local signature
 ./build.command
 
-# Mở ứng dụng vừa tạo
-open .build/CodeMuse.app
+# Launch the app
+open .build/TinCode.app
 ```
 
-Bạn có thể kéo `.build/CodeMuse.app` vào thư mục **Ứng dụng** để dùng lâu dài. Trong Finder, nhấn `⌘⇧.` để hiện thư mục ẩn. Bản dựng được ký cục bộ (ad hoc), chưa được Apple công chứng.
+To keep the app in Applications, run `open .build` and drag **TinCode.app** to Applications in Finder. The build is signed locally (ad hoc) and has not been notarized by Apple.
 
-Nếu tải mã nguồn bằng **Code → Download ZIP**, hãy giải nén và mở Terminal trong thư mục chứa `build.command`. Bỏ qua hai lệnh đầu. Nếu Terminal báo `Permission denied`, chạy `chmod +x build.command test.command` rồi thử lại.
+If you downloaded the source as a ZIP, extract it and open Terminal in the folder containing `build.command`. Skip the first two commands. If the scripts lack execute permissions, run `chmod +x build.command test.command`.
 
-<a id="usage"></a>
-## Tạo ảnh đầu tiên
+<a id="snippet"></a>
+## Create your first snippet
 
-1. Chọn **Mở tệp** để đọc mã nguồn UTF-8 hoặc **Dán mã** để thay toàn bộ ví dụ. Có thể kéo tệp vào vùng xem trước.
-2. Bấm tên ngôn ngữ ở góc trái để tìm trong **192 bộ quy tắc tô màu**. Nếu nhận diện tự động chưa đúng, chọn ngôn ngữ thủ công. HTML nằm trong mục **HTML / XML**.
-3. Chọn một trong **120 bảng màu** gồm 20 bảng gốc và 100 biến thể. Mở **Tự phối** để đổi riêng màu từ khóa, hàm, chuỗi và chú thích.
-4. Chọn nền có sẵn, nền trong suốt hoặc **Ảnh từ máy**. Với ảnh riêng, dùng **Làm mờ** và **Phủ tối** để chữ dễ đọc hơn.
-5. Chọn **Sao chép ảnh** để dán PNG ngay, hoặc bấm mũi tên cạnh **Xuất** để chọn định dạng và tỉ lệ.
+1. Click **Paste Code** to replace the example, open a UTF-8 file with **Open File**, or drop a file on the preview.
+2. Open the language menu at the top left. Use **Detect Language** or pick one of 192 syntax grammars. For HTML, choose **HTML / XML**.
+3. Pick a **Syntax Theme** from 20 base palettes and 100 variants. Switch to **Custom** to edit the colors of keywords, strings, comments, and other tokens.
+4. In **Background**, choose a preset, a solid color, a gradient, transparency, or **Choose Image**. For a photo, adjust **Blur** and **Darken**.
+5. Select **Copy Image** for a PNG, or use the arrow next to **Export** to pick a file type and scale.
 
-![Ảnh PNG CodeMuse xuất từ đoạn Swift chào người dùng bằng tiếng Việt](docs/example.png)
+![Sample PNG with a Swift greeting in the Midnight theme on a Sunset background](docs/example.png)
 
-*Ảnh ví dụ dùng bảng Midnight, phông nền Hoàng hôn và tỉ lệ 2×. Khung rộng 860 px tạo ảnh rộng 1.720 px. Các nút phóng to và thu nhỏ ở thanh dưới chỉ thay đổi cách xem.*
+*The example uses Midnight, Sunset and a width of 860 px. At 2× the exported image is 1,720 px wide. To run this Swift snippet in a separate file, add `import Foundation` for Calendar and Date.*
 
-Nếu muốn chạy ví dụ Swift trong một tệp riêng, thêm `import Foundation` ở đầu tệp để dùng `Calendar` và `Date`.
+### Highlight lines in a tutorial
 
-### Chú thích một đoạn mã trong bài giảng
+If your excerpt starts at line 40 of a longer file, turn on **Line numbers**, open **Line Settings**, and set the first number to `40`. Enter `41, 43-45` to highlight those four lines. Wrapped lines keep their original numbering. Edit the filename at the top to change the caption without renaming the source file.
 
-Giả sử đoạn mã được trích từ dòng 40 của một tệp. Bật **Số dòng**, mở **Tùy chỉnh dòng** và đặt dòng bắt đầu là `40`. Nhập `41, 43-45` để làm nổi bật dòng 41 và các dòng từ 43 đến 45. Khi dòng dài tự ngắt, số ở lề vẫn khớp với dòng mã gốc. Trường tên tệp cạnh tên ngôn ngữ chỉ đổi tiêu đề trên ảnh.
+### Choose an export format
 
-### Chọn định dạng
-
-| Định dạng | Khi nào nên dùng | Lưu ý |
+| Format | Best for | Details |
 | --- | --- | --- |
-| PNG | Đưa mã lên slide, README hoặc tài liệu | Hỗ trợ nền trong suốt và tỉ lệ 1× đến 4× |
-| JPEG | Cần điều chỉnh dung lượng ảnh | Có thanh chất lượng, vùng trong suốt chuyển thành trắng |
-| HTML | Đăng mã có thể chọn và sao chép | CSS nhúng trong tệp, dùng màu nền đơn giản và không nhúng ảnh riêng |
-| RTF | Tiếp tục chỉnh văn bản trong Word, Pages hoặc Keynote | Giữ màu cú pháp, cách hiển thị nền tùy ứng dụng đọc |
+| PNG | Slides and documentation | Lossless image, optional transparency, 1× to 4× |
+| JPEG | Smaller images | Adjustable quality, transparent areas become white |
+| HTML | Selectable code on a page | Inline CSS, simplified background, no embedded personal photos |
+| RTF | Word, Pages or Keynote | Editable syntax colors, background support varies by app |
 
 <a id="keys"></a>
-## Phím tắt
+## Keyboard shortcuts
 
-| Tổ hợp | Tác vụ |
+| Keys | Action |
 | --- | --- |
-| `⌘N` / `⌘O` | Tạo đoạn mới / mở tệp |
-| `⌘V` / `⇧⌘V` | Dán tại con trỏ / thay toàn bộ mã và nhận diện ngôn ngữ |
-| `⌘S` | Lưu bản sao mã nguồn |
-| `⇧⌘C` | Sao chép ảnh PNG |
-| `⇧⌘R` / `⇧⌘H` | Sao chép RTF / HTML |
-| `⌘E` | Xuất tệp với thiết lập hiện tại |
-| `⌘0` | Thu phóng vừa khung xem trước |
+| `⌘N` / `⌘O` | New snippet / open file |
+| `⌘V` / `⇧⌘V` | Paste at the cursor / replace all code and detect its language |
+| `⌘S` | Save a copy of the source code |
+| `⇧⌘C` | Copy a PNG |
+| `⇧⌘R` / `⇧⌘H` | Copy rich text / HTML |
+| `⌘E` | Export with the current settings |
+| `⌘0` | Fit the preview to the window |
 
-### Tự động hóa với Apple Shortcuts
+### Apple Shortcuts
 
-Sau khi mở bản dựng có hỗ trợ Phím tắt, tìm tác vụ **Tạo ảnh mã nguồn** của CodeMuse. Thử nối ba tác vụ **Lấy bảng nhớ tạm → Tạo ảnh mã nguồn → Lưu tệp**. Có thể truyền thêm tên ngôn ngữ như `swift`, `js`, `python`, `sql` và tên tệp. Kết quả là một ảnh PNG.
+Launch a build with Shortcuts metadata, then look for **Create Code Image** in Shortcuts. Try **Get Clipboard → Create Code Image → Save File**. The action accepts source text, an optional language such as `swift`, `js`, `python` or `sql`, and an optional filename. It returns a PNG.
 
-## Dữ liệu và giới hạn
+## Privacy and limits
 
-- CodeMuse tô màu tại máy và không thực thi đoạn mã bạn nhập. Ứng dụng ghi nhớ giao diện. Dùng `⌘S` để lưu mã đang sửa. Ảnh nền riêng chỉ được giữ trong phiên hiện tại.
-- Mỗi đoạn có tối đa 60.000 đơn vị UTF-16 và 2.000 dòng. Ảnh xuất tối đa 48 triệu điểm ảnh, chiều rộng tối đa 24.000 px và chiều cao tối đa 32.000 px.
-- Kiểm tra khóa API và dữ liệu cá nhân trong đoạn mã trước khi chia sẻ ảnh.
+- TinCode processes code locally and never executes your snippets. It remembers appearance settings. Press `⌘S` to save your code. Personal background photos stay in the current session.
+- Each snippet can contain up to 60,000 UTF-16 code units and 2,000 lines. Exports are limited to 48 megapixels, 24,000 pixels wide and 32,000 pixels high. Reduce the scale or split the snippet if needed.
 
-<a id="test"></a>
-## Kiểm thử
+<a id="tests"></a>
+## Tests
 
 ```sh
-# Dựng lại ứng dụng và chạy kiểm thử
+# Rebuild the app and run the test suite
 ./test.command
 
-# Xem hai ảnh giao diện và các tệp xuất mẫu
+# Inspect the interface at two sizes and the sample exports
 open .build/check
 ```
 
-Bộ kiểm thử kiểm tra việc nạp 192 bộ quy tắc, tính khác biệt của 120 bảng màu, kích thước ảnh 1× đến 4×, nền trong suốt, làm mờ ảnh, ngắt dòng, xử lý HTML và khả năng giữ tiếng Việt cùng emoji khi đọc lại RTF. Phần Phím tắt kiểm tra hàm tạo PNG. Việc chạy trọn quy trình trong ứng dụng Phím tắt cần được kiểm tra riêng.
+Tests cover loading the grammars, distinct themes, PNG and JPEG dimensions at every scale, transparency, photo blur, line wrapping, HTML escaping and an RTF round trip with Vietnamese text and emoji. The Shortcuts test covers PNG generation. Running a full workflow in Shortcuts requires a separate manual check.
 
 <a id="source"></a>
-## Cấu trúc mã nguồn
+## Source guide
 
-| Thành phần | Vai trò |
+| File | Responsibility |
 | --- | --- |
-| [main.swift](Sources/main.swift) | Khởi tạo cửa sổ, menu macOS và phím tắt |
-| [Interface.swift](Sources/Interface.swift), [Controls.swift](Sources/Controls.swift) | Thanh công cụ, bảng chỉnh giao diện và tùy chọn xuất |
-| [Studio.swift](Sources/Studio.swift), [Canvas.swift](Sources/Canvas.swift) | Quản lý tài liệu, bảng nhớ tạm và trình soạn thảo |
-| [Syntax.swift](Sources/Syntax.swift) | Chạy Highlight.js trong JavaScriptCore và ánh xạ từng nhóm cú pháp sang màu |
-| [Style.swift](Sources/Style.swift), [Artwork.swift](Sources/Artwork.swift), [Photo.swift](Sources/Photo.swift) | Bảng màu, nền vector và xử lý ảnh riêng |
-| [Render.swift](Sources/Render.swift) | Dàn dòng và xuất PNG, JPEG, HTML, RTF |
-| [Shortcuts.swift](Sources/Shortcuts.swift) | Khai báo tác vụ tạo PNG cho Apple Shortcuts |
-| [Tools/Icon.swift](Tools/Icon.swift) | Vẽ biểu tượng và tạo tệp ICNS |
-| [Tests/main.swift](Tests/main.swift) | Các kiểm thử tự động |
+| [main.swift](Sources/main.swift) | Window setup, menus and keyboard shortcuts |
+| [Interface.swift](Sources/Interface.swift), [Controls.swift](Sources/Controls.swift) | Toolbar, inspector, language and export controls |
+| [Studio.swift](Sources/Studio.swift), [Canvas.swift](Sources/Canvas.swift) | Document state, clipboard and live editing |
+| [Syntax.swift](Sources/Syntax.swift) | Highlight.js in JavaScriptCore and token colors |
+| [Style.swift](Sources/Style.swift), [Artwork.swift](Sources/Artwork.swift), [Photo.swift](Sources/Photo.swift) | Themes, vector backgrounds and photo processing |
+| [Render.swift](Sources/Render.swift) | Text layout and PNG, JPEG, HTML and RTF exports |
+| [Shortcuts.swift](Sources/Shortcuts.swift) | Apple Shortcuts action |
+| [Tools/Icon.swift](Tools/Icon.swift) | App icon and ICNS generation |
+| [Tests/main.swift](Tests/main.swift) | Automated checks |
 
-Xem thêm [hướng dẫn đi kèm ứng dụng](Resources/Huong-dan.txt).
+The [in-app guide](Resources/Help.txt) is also available from **Help → TinCode Help**.
 
-## Thư viện bên thứ ba
+## Third-party software
 
-CodeMuse đóng gói [Highlight.js](https://github.com/highlightjs/highlight.js) 11.11.1 để tô màu ngoại tuyến. Tệp [highlight.min.js](Resources/highlight.min.js) được lấy từ [Highlightr](https://github.com/raspu/Highlightr/blob/master/src/assets/highlighter/highlight.min.js), với mã Git blob `cca4de28fb36660e235d193dfee000932d342db4`. Xem [giấy phép BSD 3-Clause của Highlight.js](Resources/LICENSE-highlight.txt).
+TinCode bundles [Highlight.js](https://github.com/highlightjs/highlight.js) 11.11.1 for offline highlighting. The [bundled script](Resources/highlight.min.js) comes from [Highlightr](https://github.com/raspu/Highlightr/blob/master/src/assets/highlighter/highlight.min.js), Git blob `cca4de28fb36660e235d193dfee000932d342db4`. See the [Highlight.js BSD 3-Clause license](Resources/LICENSE-highlight.txt).

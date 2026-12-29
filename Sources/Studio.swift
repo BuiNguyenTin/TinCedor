@@ -5,9 +5,9 @@ import UniformTypeIdentifiers
 let maxCharacters=60000
 func validate(_ text:String)throws {
     if text.utf16.count>maxCharacters || text.utf8.lazy.filter({$0==10}).prefix(2000).count>=2000 {
-        throw MuseError.message("Hãy chọn một đoạn mã ngắn hơn (tối đa 60.000 ký tự hoặc 2.000 dòng).")
+        throw TinCodeError.message("Use a shorter snippet. The limit is 60,000 UTF-16 code units and 2,000 lines.")
     }
-    if text.contains("\0"){throw MuseError.message("Hãy chọn tệp văn bản UTF-8.")}
+    if text.contains("\0"){throw TinCodeError.message("Choose a UTF-8 text file.")}
 }
 class Studio:ObservableObject {
     @Published var doc:Snippet { didSet{
@@ -47,28 +47,28 @@ class Studio:ObservableObject {
     }
     func error(_ e:Error){
         if testing {print("Error",e.localizedDescription);return}
-        let a=NSAlert();a.messageText="CodeMuse";a.informativeText=e.localizedDescription
-        a.addButton(withTitle:"Đóng");a.runModal()
+        let a=NSAlert();a.messageText="TinCode";a.informativeText=e.localizedDescription
+        a.addButton(withTitle:"Close");a.runModal()
     }
     var modified:Bool {doc.code != original && !doc.code.isEmpty}
     func allowReplace()->Bool{
         guard modified && !testing else{return true}
         let alert=NSAlert()
-        alert.messageText="Lưu đoạn mã đang sửa?"
-        alert.informativeText="CodeMuse chỉ ghi nhớ giao diện. Đoạn mã chưa lưu sẽ mất khi bạn tiếp tục."
-        alert.addButton(withTitle:"Lưu mã…");alert.addButton(withTitle:"Hủy");alert.addButton(withTitle:"Bỏ thay đổi")
+        alert.messageText="Save changes to this snippet?"
+        alert.informativeText="TinCode remembers your appearance settings. You’ll lose unsaved changes if you continue."
+        alert.addButton(withTitle:"Save Code…");alert.addButton(withTitle:"Cancel");alert.addButton(withTitle:"Discard Changes")
         switch alert.runModal(){case .alertFirstButtonReturn: return saveSource()
         case .alertThirdButtonReturn:return true
         default:return false}
     }
     var base:String {
         let name=(doc.title as NSString).lastPathComponent
-        return name.isEmpty ? "CodeMuse":name
+        return name.isEmpty ? "TinCode":name
     }
     @discardableResult func saveSource()->Bool{
-        let p=NSSavePanel();p.nameFieldStringValue=base;p.title="Lưu bản sao mã nguồn"
+        let p=NSSavePanel();p.nameFieldStringValue=base;p.title="Save a Copy of the Source Code"
         guard p.runModal() == .OK,let url=p.url else{return false}
-        do{try Data(doc.code.utf8).write(to:url,options:.atomic);original=doc.code;doc.title=url.lastPathComponent;tell("Đã lưu mã nguồn");return true}
+        do{try Data(doc.code.utf8).write(to:url,options:.atomic);original=doc.code;doc.title=url.lastPathComponent;tell("Source code saved");return true}
         catch{self.error(error);return false}
     }
     func load(_ text:String,title:String?,lang:String?=nil){
@@ -92,21 +92,21 @@ class Studio:ObservableObject {
         }
     }
     func open(){
-        let p=NSOpenPanel();p.allowsMultipleSelection=false;p.canChooseDirectories=false;p.prompt="Mở"
+        let p=NSOpenPanel();p.allowsMultipleSelection=false;p.canChooseDirectories=false;p.prompt="Open"
         if p.runModal() == .OK,let url=p.url {read(url)}
     }
     func read(_ url:URL) {
         do{
             let size=try url.resourceValues(forKeys:[.fileSizeKey]).fileSize ?? 0
-            guard size<=maxCharacters*4+4 else{throw MuseError.message("Tệp quá lớn. Hãy dán đoạn mã cần xuất.")}
+            guard size<=maxCharacters*4+4 else{throw TinCodeError.message("This file is too large. Paste just the section you want to export.")}
             let data=try Data(contentsOf:url)
-            guard var str=String(data:data,encoding:.utf8) else{throw MuseError.message("Không đọc được tệp. Hãy chọn mã nguồn UTF-8.")}
+            guard var str=String(data:data,encoding:.utf8) else{throw TinCodeError.message("Couldn’t read this file. Choose a UTF-8 source file.")}
             if str.first=="\u{FEFF}" {str.removeFirst()}
             load(str,title:url.lastPathComponent)
         }catch{self.error(error)}
     }
     func paste(){
-        guard let str=NSPasteboard.general.string(forType:.string),!str.isEmpty else{tell("Bảng nhớ tạm chưa có văn bản");return}
+        guard let str=NSPasteboard.general.string(forType:.string),!str.isEmpty else{tell("The clipboard has no text.");return}
         load(str,title:nil)
     }
     func copy(_ type:FileKind){
@@ -115,10 +115,10 @@ class Studio:ObservableObject {
             let pb=NSPasteboard.general
             let key:NSPasteboard.PasteboardType=type == .rtf ? .rtf:(type == .html ? .html:.png)
             pb.clearContents()
-            guard pb.setData(data,forType:key) else{throw MuseError.message("Không sao chép được.")}
+            guard pb.setData(data,forType:key) else{throw TinCodeError.message("Couldn’t copy to the clipboard.")}
             if type == .rtf {pb.setString(doc.code,forType:.string)}
             if type == .html {pb.setString(String(decoding:data,as:UTF8.self),forType:.string)}
-            tell(type == .png ? "Đã sao chép ảnh PNG":"Đã sao chép "+type.rawValue)
+            tell(type == .png ? "PNG copied to the clipboard":"Copied "+type.rawValue)
         }catch{self.error(error)}
     }
     func export(){
@@ -127,12 +127,12 @@ class Studio:ObservableObject {
         let name=(base as NSString).deletingPathExtension
         p.nameFieldStringValue=name+"."+kind.ext
         p.allowedContentTypes=[UTType(filenameExtension:kind.ext) ?? .data]
-        p.canCreateDirectories=true;p.title="Xuất "+kind.rawValue;p.prompt="Xuất"
+        p.canCreateDirectories=true;p.title="Export "+kind.rawValue;p.prompt="Export"
         guard p.runModal() == .OK, let url=p.url else{return}
-        do {try layout.export(kind).write(to:url,options:.atomic);tell("Đã lưu "+url.lastPathComponent)}
+        do {try layout.export(kind).write(to:url,options:.atomic);tell("Saved "+url.lastPathComponent)}
         catch{self.error(error)}
     }
     func reset(){
-        doc.style=Style();zoom=0;tell("Đã đặt lại giao diện")
+        doc.style=Style();zoom=0;tell("Appearance reset")
     }
 }
