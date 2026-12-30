@@ -5,9 +5,9 @@ import UniformTypeIdentifiers
 let maxCharacters=60000
 func validate(_ text:String)throws {
     if text.utf16.count>maxCharacters || text.utf8.lazy.filter({$0==10}).prefix(2000).count>=2000 {
-        throw TinCodeError.message("Use a shorter snippet. The limit is 60,000 UTF-16 code units and 2,000 lines.")
+        throw TinCedorError.message("Use a shorter snippet. The limit is 60,000 UTF-16 code units and 2,000 lines.")
     }
-    if text.contains("\0"){throw TinCodeError.message("Choose a UTF-8 text file.")}
+    if text.contains("\0"){throw TinCedorError.message("Choose a UTF-8 text file.")}
 }
 class Studio:ObservableObject {
     @Published var doc:Snippet { didSet{
@@ -48,7 +48,7 @@ class Studio:ObservableObject {
     }
     func error(_ e:Error){
         if testing {print("Error",e.localizedDescription);return}
-        let a=NSAlert();a.messageText="TinCode";a.informativeText=e.localizedDescription
+        let a=NSAlert();a.messageText="TinCedor";a.informativeText=e.localizedDescription
         a.addButton(withTitle:"Close");a.runModal()
     }
     var modified:Bool {doc.code != original && !doc.code.isEmpty}
@@ -56,7 +56,7 @@ class Studio:ObservableObject {
         guard modified && !testing else{return true}
         let alert=NSAlert()
         alert.messageText="Save changes to this snippet?"
-        alert.informativeText="TinCode remembers your appearance settings. You’ll lose unsaved changes if you continue."
+        alert.informativeText="TinCedor remembers your appearance settings. You’ll lose unsaved changes if you continue."
         alert.addButton(withTitle:"Save Code…");alert.addButton(withTitle:"Cancel");alert.addButton(withTitle:"Discard Changes")
         switch alert.runModal(){case .alertFirstButtonReturn: return saveSource()
         case .alertThirdButtonReturn:return true
@@ -64,7 +64,7 @@ class Studio:ObservableObject {
     }
     var base:String {
         let name=(doc.title as NSString).lastPathComponent
-        return name.isEmpty ? "TinCode":name
+        return name.isEmpty ? "TinCedor":name
     }
     @discardableResult func saveSource()->Bool{
         let p=NSSavePanel();p.nameFieldStringValue=base;p.title="Save a Copy of the Source Code"
@@ -99,9 +99,9 @@ class Studio:ObservableObject {
     func read(_ url:URL) {
         do{
             let size=try url.resourceValues(forKeys:[.fileSizeKey]).fileSize ?? 0
-            guard size<=maxCharacters*4+4 else{throw TinCodeError.message("This file is too large. Paste just the section you want to export.")}
+            guard size<=maxCharacters*4+4 else{throw TinCedorError.message("This file is too large. Paste just the section you want to export.")}
             let data=try Data(contentsOf:url)
-            guard var str=String(data:data,encoding:.utf8) else{throw TinCodeError.message("Couldn’t read this file. Choose a UTF-8 source file.")}
+            guard var str=String(data:data,encoding:.utf8) else{throw TinCedorError.message("Couldn’t read this file. Choose a UTF-8 source file.")}
             if str.first=="\u{FEFF}" {str.removeFirst()}
             load(str,title:url.lastPathComponent)
         }catch{self.error(error)}
@@ -116,7 +116,7 @@ class Studio:ObservableObject {
             let pb=NSPasteboard.general
             let key:NSPasteboard.PasteboardType=type == .pdf ? .pdf:(type == .rtf ? .rtf:(type == .html ? .html:.png))
             pb.clearContents()
-            guard pb.setData(data,forType:key) else{throw TinCodeError.message("Couldn’t copy to the clipboard.")}
+            guard pb.setData(data,forType:key) else{throw TinCedorError.message("Couldn’t copy to the clipboard.")}
             if type == .rtf {pb.setString(doc.code,forType:.string)}
             if type == .html {pb.setString(String(decoding:data,as:UTF8.self),forType:.string)}
             tell(type == .png ? "PNG copied to the clipboard":"Copied "+type.rawValue)

@@ -1,32 +1,34 @@
-# TinCode
+# <img src="docs/icon.png" alt="" width="44" align="center"> TinCedor
 
 [English](README.md) · **Tiếng Việt**
 
-**Tạo ảnh từ mã nguồn ngay trên macOS.** Dán một đoạn mã, chọn màu và sao chép ảnh vào slide, tài liệu hoặc bài viết. TinCode có giao diện tiếng Anh, hoạt động ngoại tuyến và không yêu cầu tài khoản.
+**Tạo ảnh từ mã nguồn ngay trên macOS.** Dán một đoạn mã, chọn màu và sao chép ảnh vào slide, tài liệu hoặc bài viết. TinCedor có giao diện tiếng Anh, hoạt động ngoại tuyến và không yêu cầu tài khoản.
 
 [Biên dịch](#build) · [Cách dùng](#usage) · [Phím tắt](#keys) · [Kiểm thử](#test) · [Cấu trúc mã nguồn](#source)
 
-![Cửa sổ TinCode với đoạn Swift ở giữa và bảng điều chỉnh màu sắc, kiểu chữ, khung ảnh bên phải](docs/editor.png)
+![Cửa sổ TinCedor với đoạn Swift ở giữa và bảng điều chỉnh màu sắc, kiểu chữ, khung ảnh bên phải](docs/editor.png)
 
 *Bạn có thể sửa mã ngay trong khung xem trước. Thanh trên dùng để mở, dán và xuất mã. Bảng bên phải điều chỉnh giao diện. Thanh dưới cho biết số dòng, kích thước ảnh xuất và độ phóng đại khi xem.*
 
 <a id="build"></a>
 ## Biên dịch và mở ứng dụng
 
-Đích triển khai là **macOS 14 trở lên**. Bản 1.2 đã được kiểm thử trên Apple Silicon với Swift 6.4.4 và macOS SDK 27.3. Cần bộ công cụ dòng lệnh của Xcode hoặc Xcode có sẵn trình biên dịch Swift và SDK macOS. Để tạo tác vụ cho ứng dụng Phím tắt, hãy cài Xcode tại `/Applications/Xcode.app`.
+Đích triển khai là **macOS 14 trở lên**. Bản 1.3 đã được kiểm thử trên Apple Silicon với Swift 6.4.4 và macOS SDK 27.3. Cần bộ công cụ dòng lệnh của Xcode hoặc Xcode có sẵn trình biên dịch Swift và SDK macOS. Để tạo tác vụ cho ứng dụng Phím tắt, hãy cài Xcode tại `/Applications/Xcode.app`.
 
 ```sh
-git clone https://github.com/BuiNguyenTin/TinCode.git
-cd TinCode
+git clone https://github.com/BuiNguyenTin/TinCedor.git
+cd TinCedor
 
 # Biên dịch cho kiến trúc của máy và ký cục bộ
 ./build.command
 
 # Mở ứng dụng vừa tạo
-open .build/TinCode.app
+open .build/TinCedor.app
 ```
 
-Bạn có thể kéo `.build/TinCode.app` vào thư mục **Ứng dụng** để dùng lâu dài. Trong Finder, nhấn `⌘⇧.` để hiện thư mục ẩn. Bản dựng được ký cục bộ (ad hoc), chưa được Apple công chứng.
+Bạn có thể kéo `.build/TinCedor.app` vào thư mục **Ứng dụng** để dùng lâu dài. Trong Finder, nhấn `⌘⇧.` để hiện thư mục ẩn. Bản dựng được ký cục bộ (ad hoc), chưa được Apple công chứng.
+
+**Nâng cấp từ TinCode** — Lưu nội dung đang sửa trước khi đóng bản cũ. Mở **TinCedor.app** có biểu tượng xanh ngọc sáng. Ở lần mở đầu tiên, TinCedor sẽ đọc lại thiết lập giao diện đã lưu. Nếu đã ghim bản cũ trên Dock, hãy thay bằng biểu tượng TinCedor.
 
 Nếu tải mã nguồn bằng **Code → Download ZIP**, hãy giải nén và mở Terminal trong thư mục chứa `build.command`. Bỏ qua hai lệnh đầu. Nếu Terminal báo `Permission denied`, chạy `chmod +x build.command test.command` rồi thử lại.
 
@@ -45,7 +47,7 @@ Chụm hoặc tách hai ngón tay trên trackpad khi trỏ vào vùng xem trư�
 
 Nút thanh bên cạnh **Copy Image** giúp ẩn hoặc hiện bảng tùy chỉnh. **More Settings** chứa các tùy chọn tô sáng dòng, nút cửa sổ, tên tệp và đổ bóng.
 
-![Ảnh PNG TinCode xuất từ đoạn Swift chào người dùng bằng tiếng Anh](docs/example.png)
+![Ảnh PNG TinCedor xuất từ đoạn Swift chào người dùng bằng tiếng Anh](docs/example.png)
 
 *Ảnh ví dụ dùng bảng Midnight, phông nền Sunset và tỉ lệ 2×. Khung rộng 860 px tạo ảnh rộng 1.720 px. Các nút phóng to và thu nhỏ ở thanh dưới chỉ thay đổi cách xem.*
 
@@ -85,12 +87,12 @@ Giả sử đoạn mã được trích từ dòng 40 của một tệp. Bật **
 
 ### Tự động hóa với Apple Shortcuts
 
-Sau khi mở bản dựng có hỗ trợ Phím tắt, tìm tác vụ **Create Code Image** của TinCode. Thử nối ba tác vụ **Get Clipboard → Create Code Image → Save File**. Có thể truyền thêm tên ngôn ngữ như `swift`, `js`, `python`, `sql` và tên tệp. Kết quả là một ảnh PNG.
+Sau khi mở bản dựng có hỗ trợ Phím tắt, tìm tác vụ **Create Code Image** của TinCedor. Thử nối ba tác vụ **Get Clipboard → Create Code Image → Save File**. Có thể truyền thêm tên ngôn ngữ như `swift`, `js`, `python`, `sql` và tên tệp. Kết quả là một ảnh PNG.
 
 ## Dữ liệu và giới hạn
 
-- Ứng dụng chỉ nạp quy tắc cú pháp khi cần. Khi thu phóng hoặc đổi hiệu ứng của khung, TinCode dùng lại phần chữ đã dàn trang. Ảnh nền được thu nhỏ để xem trước.
-- TinCode tô màu tại máy và không thực thi đoạn mã bạn nhập. Ứng dụng ghi nhớ giao diện. Dùng `⌘S` để lưu mã đang sửa. Ảnh nền riêng chỉ được giữ trong phiên hiện tại.
+- Ứng dụng chỉ nạp quy tắc cú pháp khi cần. Khi thu phóng hoặc đổi hiệu ứng của khung, TinCedor dùng lại phần chữ đã dàn trang. Ảnh nền được thu nhỏ để xem trước.
+- TinCedor tô màu tại máy và không thực thi đoạn mã bạn nhập. Ứng dụng ghi nhớ giao diện. Dùng `⌘S` để lưu mã đang sửa. Ảnh nền riêng chỉ được giữ trong phiên hiện tại.
 - Mỗi đoạn có tối đa 60.000 đơn vị UTF-16 và 2.000 dòng. Ảnh PNG và JPEG xuất tối đa 48 triệu điểm ảnh, chiều rộng tối đa 24.000 px và chiều cao tối đa 32.000 px.
 - Kiểm tra khóa API và dữ liệu cá nhân trong đoạn mã trước khi chia sẻ ảnh.
 
@@ -127,4 +129,4 @@ Xem thêm [hướng dẫn tiếng Anh đi kèm ứng dụng](Resources/Help.txt)
 
 ## Thư viện bên thứ ba
 
-TinCode đóng gói [Highlight.js](https://github.com/highlightjs/highlight.js) 11.11.1 để tô màu ngoại tuyến. Tệp [highlight.min.js](Resources/highlight.min.js) được lấy từ [Highlightr](https://github.com/raspu/Highlightr/blob/master/src/assets/highlighter/highlight.min.js), với mã Git blob `cca4de28fb36660e235d193dfee000932d342db4`. Xem [giấy phép BSD 3-Clause của Highlight.js](Resources/LICENSE-highlight.txt).
+TinCedor đóng gói [Highlight.js](https://github.com/highlightjs/highlight.js) 11.11.1 để tô màu ngoại tuyến. Tệp [highlight.min.js](Resources/highlight.min.js) được lấy từ [Highlightr](https://github.com/raspu/Highlightr/blob/master/src/assets/highlighter/highlight.min.js), với mã Git blob `cca4de28fb36660e235d193dfee000932d342db4`. Xem [giấy phép BSD 3-Clause của Highlight.js](Resources/LICENSE-highlight.txt).

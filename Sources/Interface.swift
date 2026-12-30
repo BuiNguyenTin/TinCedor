@@ -55,7 +55,7 @@ struct Inspector:View{
                     Button{m.doc.style.backdrop=i} label:{
                         Image(nsImage:Self.swatches[i]).resizable().frame(height:30).clipShape(RoundedRectangle(cornerRadius:6))
                             .overlay{if s.backdrop==i{Symbol("checkmark",12).foregroundStyle(.white).shadow(color:.black.opacity(0.7),radius:2)}}
-                            .overlay(RoundedRectangle(cornerRadius:7.5).inset(by:-2).stroke(s.backdrop==i ? gold:Color.clear,lineWidth:1.5))
+                            .overlay(RoundedRectangle(cornerRadius:7.5).inset(by:-2).stroke(s.backdrop==i ? brandAccent:Color.clear,lineWidth:1.5))
                     }.buttonStyle(.plain).help(Backdrop.all[i].id).accessibilityLabel(Backdrop.all[i].id)
                 }
             }
@@ -140,18 +140,18 @@ struct Interface:View {
             if let note=m.notice {
                 Text(note).fontWeight(.medium).padding(.horizontal,18).padding(.vertical,10).background(field,in:Capsule()).padding(.bottom,48).allowsHitTesting(false)
             }
-        }.font(.system(size:13)).foregroundStyle(ink).tint(gold).accentColor(gold)
+        }.font(.system(size:13)).foregroundStyle(ink).tint(brandAccent).accentColor(brandAccent)
             .environment(\.locale,Locale(identifier:"en")).environment(\.colorScheme,.dark).background(surface).ignoresSafeArea()
     }
     var bar:some View{
         HStack(spacing:10){
             if let mark=Bundle.main.image(forResource:"Mark") { Image(nsImage:mark).resizable().frame(width:26,height:26) }
-            Text("TinCode").font(.system(size:18,weight:.bold,design:.rounded)).tracking(-0.4)
+            Text("TinCedor").font(.system(size:18,weight:.bold,design:.rounded)).tracking(-0.4)
             Rectangle().fill(rule).frame(width:1,height:23).padding(.horizontal,9)
             Button{m.open()}label:{Symbol("folder",15)}.buttonStyle(Key(flat:true)).accessibilityLabel("Open File").help("Open a source file  ⌘O")
             Button{m.paste()}label:{HStack{Symbol("doc.on.clipboard");Text("Paste Code")}}.buttonStyle(Key(flat:true)).help("Replace all code from the clipboard  ⇧⌘V")
             DragSpace().frame(minWidth:8,maxWidth:.infinity,maxHeight:46)
-            Button{m.inspectorVisible.toggle()}label:{Symbol("sidebar.right",16).foregroundStyle(m.inspectorVisible ? gold:muted)}
+            Button{m.inspectorVisible.toggle()}label:{Symbol("sidebar.right",16).foregroundStyle(m.inspectorVisible ? brandAccent:muted)}
                 .buttonStyle(Key(flat:true)).accessibilityLabel(m.inspectorVisible ? "Hide Inspector":"Show Inspector")
                 .help("Toggle inspector  ⌥⌘I")
             Button{m.copy(.png)}label:{HStack{Symbol("square.on.square");Text("Copy Image")}}.buttonStyle(Key()).help("Copy PNG  ⇧⌘C")
@@ -163,13 +163,13 @@ struct Interface:View {
                 Rectangle().fill(Color.black.opacity(0.18)).frame(width:1,height:19)
                 Button{output=true}label:{Symbol("chevron.down",11).frame(width:32,height:34).contentShape(Rectangle())}
                     .help("Format and resolution").popover(isPresented:$output){SavePanel(m:m)}
-            }.buttonStyle(.plain).foregroundStyle(inkBlack).font(.system(size:13,weight:.semibold)).background(gold,in:RoundedRectangle(cornerRadius:9))
+            }.buttonStyle(.plain).foregroundStyle(inkBlack).font(.system(size:13,weight:.semibold)).background(brandAccent,in:RoundedRectangle(cornerRadius:9))
         }.padding(.leading,92).padding(.trailing,20).frame(height:54).background(surface)
     }
     var subBar:some View{
         HStack(spacing:12){
             Button{showLanguages=true}label:{
-                HStack(spacing:7){Symbol("chevron.left.forwardslash.chevron.right",12).foregroundStyle(gold);Text(lang).lineLimit(1).fontWeight(.medium);Symbol("chevron.down",10).foregroundStyle(muted)}
+                HStack(spacing:7){Symbol("chevron.left.forwardslash.chevron.right",12).foregroundStyle(brandAccent);Text(lang).lineLimit(1).fontWeight(.medium);Symbol("chevron.down",10).foregroundStyle(muted)}
                     .padding(.horizontal,10).frame(height:30).background(field,in:RoundedRectangle(cornerRadius:8))
             }.buttonStyle(.plain).popover(isPresented:$showLanguages){LanguageList(m:m)}
             Rectangle().fill(rule).frame(width:1,height:16)
@@ -201,7 +201,7 @@ struct ZoomBar:View {
             Rectangle().fill(rule).frame(width:1,height:14).padding(.horizontal,5)
             Button{zoom.fit()}label:{
                 HStack(spacing:5){Symbol("arrow.up.left.and.arrow.down.right",11);Text("Fit")}
-                    .frame(width:48,height:32).contentShape(Rectangle()).foregroundStyle(zoom.manual==nil ? gold:muted)
+                    .frame(width:48,height:32).contentShape(Rectangle()).foregroundStyle(zoom.manual==nil ? brandAccent:muted)
             }.help("Fit to window  ⌘0")
         }
     }

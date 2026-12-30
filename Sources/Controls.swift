@@ -1,12 +1,12 @@
 import SwiftUI
 import AppKit
-let gold=Color("FFCA70")
+let brandAccent=Color("61EBED")
 let surface=Color("1B1D23")
 let field=Color("272A32")
 let muted=Color("ADB1BC")
 let ink=Color("ECEEF4")
 let rule=Color.white.opacity(0.085)
-let inkBlack=Color("1A1713")
+let inkBlack=Color("092342")
 
 struct Symbol:View {
     let name:String
@@ -28,7 +28,7 @@ struct Key:ButtonStyle {
             value.label.font(.system(size:13,weight:.medium))
                 .foregroundStyle(prominent ? inkBlack:ink)
                 .padding(.horizontal,flat ? 8:13).frame(height:34)
-                .background(prominent ? gold:(flat ? Color.clear:field),in:RoundedRectangle(cornerRadius:9))
+                .background(prominent ? brandAccent:(flat ? Color.clear:field),in:RoundedRectangle(cornerRadius:9))
                 .overlay(RoundedRectangle(cornerRadius:9).stroke(prominent || flat ? .clear:rule))
                 .overlay(RoundedRectangle(cornerRadius:9).fill(.white.opacity(hover ? 0.09:0)))
                 .opacity(value.isPressed ? 0.68:1).contentShape(Rectangle()).onHover{hover=$0}
@@ -72,7 +72,7 @@ struct LanguageList:View{
             TextField("Search \(sy.languages.count) languages",text:$query).textFieldStyle(.roundedBorder)
             Button{m.doc.lang=sy.detect(m.doc.code);dismiss()}label:{
                 HStack{Symbol("wand.and.stars");Text("Detect Language");Spacer()}.contentShape(Rectangle())
-            }.foregroundStyle(gold).buttonStyle(.plain).padding(5)
+            }.foregroundStyle(brandAccent).buttonStyle(.plain).padding(5)
             ScrollView{
                 LazyVStack(alignment:.leading,spacing:1){
                     if query.isEmpty{
@@ -89,7 +89,7 @@ struct LanguageList:View{
     }
     func row(_ lang:Language)->some View {
         Button{m.doc.lang=lang.id;dismiss()}label:{
-            HStack{Text(lang.label);Spacer();if m.doc.lang==lang.id {Symbol("checkmark").foregroundStyle(gold)}}
+            HStack{Text(lang.label);Spacer();if m.doc.lang==lang.id {Symbol("checkmark").foregroundStyle(brandAccent)}}
             .padding(.vertical,6).padding(.horizontal,7).background(m.doc.lang==lang.id ? field:.clear,in:RoundedRectangle(cornerRadius:6)).contentShape(Rectangle())
         }.buttonStyle(.plain)
     }
@@ -113,7 +113,7 @@ struct Themes:View{
                                 HStack{Text(t.id).fontWeight(.medium);Spacer();ChipRow(t:t)}
                                     .padding(.horizontal,12).frame(height:37).foregroundStyle(Color(t.colors[1]))
                                     .background(Color(t.colors[0]),in:RoundedRectangle(cornerRadius:8))
-                                    .overlay(RoundedRectangle(cornerRadius:8).stroke(t.id==m.doc.style.theme.id ? gold:rule,lineWidth:1.5))
+                                    .overlay(RoundedRectangle(cornerRadius:8).stroke(t.id==m.doc.style.theme.id ? brandAccent:rule,lineWidth:1.5))
                             }.buttonStyle(.plain).padding(1)
                         }
                     }

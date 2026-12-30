@@ -2,7 +2,7 @@ import AppKit
 import ImageIO
 import UniformTypeIdentifiers
 
-enum TinCodeError:LocalizedError {
+enum TinCedorError:LocalizedError {
     case message(String)
     var errorDescription:String? {switch self{case .message(let s):return s}}
 }
@@ -152,7 +152,7 @@ final class Layout {
         let w=Int(size.width)*scale, h=Int(size.height)*scale
         guard (1...4).contains(scale), w<=24000,h<=32000,w*h<=48_000_000,
             let ctx=CGContext(data:nil,width:w,height:h,bitsPerComponent:8,bytesPerRow:0,space:CGColorSpace(name:CGColorSpace.sRGB)!,bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)
-        else{throw TinCodeError.message("This image is too large. Lower the export scale or shorten your snippet.")}
+        else{throw TinCedorError.message("This image is too large. Lower the export scale or shorten your snippet.")}
         NSGraphicsContext.saveGraphicsState()
         ctx.translateBy(x:0,y:CGFloat(h))
         ctx.scaleBy(x:CGFloat(scale),y:-CGFloat(scale))
@@ -162,15 +162,15 @@ final class Layout {
         }
         draw(photoPixels:max(w,h))
         NSGraphicsContext.restoreGraphicsState()
-        guard let image=ctx.makeImage() else{throw TinCodeError.message("Couldn’t create the image.")}
+        guard let image=ctx.makeImage() else{throw TinCedorError.message("Couldn’t create the image.")}
         let encoded=NSMutableData()
         let format=kind == .jpg ? UTType.jpeg:UTType.png
         guard let sink=CGImageDestinationCreateWithData(encoded,format.identifier as CFString,1,nil) else{
-            throw TinCodeError.message("Couldn’t create an image encoder.")
+            throw TinCedorError.message("Couldn’t create an image encoder.")
         }
         let options:[CFString:Any] = kind == .jpg ? [kCGImageDestinationLossyCompressionQuality:doc.style.jpegQuality]:[:]
         CGImageDestinationAddImage(sink,image,options as CFDictionary)
-        guard CGImageDestinationFinalize(sink) else{throw TinCodeError.message("Couldn’t encode the image.")}
+        guard CGImageDestinationFinalize(sink) else{throw TinCedorError.message("Couldn’t encode the image.")}
         return encoded as Data
     }
 
@@ -206,9 +206,9 @@ final class Layout {
         let data=NSMutableData()
         let sheets=pages()
         var media=CGRect(origin:.zero,size:sheets[0].size)
-        let metadata=[kCGPDFContextCreator as String:"TinCode", kCGPDFContextTitle as String:doc.title]
+        let metadata=[kCGPDFContextCreator as String:"TinCedor", kCGPDFContextTitle as String:doc.title]
         guard let target=CGDataConsumer(data:data),let pdf=CGContext(consumer:target,mediaBox:&media,metadata as CFDictionary) else {
-            throw TinCodeError.message("Couldn’t create a PDF document.")
+            throw TinCedorError.message("Couldn’t create a PDF document.")
         }
         for sheet in sheets {
             autoreleasepool {
@@ -227,7 +227,7 @@ final class Layout {
             }
         }
         pdf.closePDF()
-        guard data.length>0 else {throw TinCodeError.message("Couldn’t write this PDF.")}
+        guard data.length>0 else {throw TinCedorError.message("Couldn’t write this PDF.")}
         return data as Data
     }
     func rtf()throws->Data {

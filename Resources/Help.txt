@@ -1,8 +1,8 @@
-TinCode 1.2  •  Mac Help
+TinCedor 1.3  •  Mac Help
 
 Getting started
 
-Open a UTF-8 file, drop it on the preview, or choose Paste Code to replace the example with the contents of your clipboard. Click the code to edit it directly. TinCode highlights your code locally and never executes it.
+Open a UTF-8 file, drop it on the preview, or choose Paste Code to replace the example with the contents of your clipboard. Click the code to edit it directly. TinCedor highlights your code locally and never executes it.
 
 • Use the language menu at the top left to search for a language or choose Detect Language. Choose HTML / XML for HTML.
 • Edit the filename next to the language menu to change the caption in the image. This leaves the original filename unchanged.
@@ -47,11 +47,11 @@ Keyboard shortcuts
 
 Apple Shortcuts
 
-After launching TinCode, look for Create Code Image in Shortcuts. Pass source text, optionally specify a language such as swift, js, python or sql, and supply a filename if desired. Pass the resulting PNG to a Save File or Copy to Clipboard action. The action uses your saved appearance without custom photos or line overrides.
+After launching TinCedor, look for Create Code Image in Shortcuts. Pass source text, optionally specify a language such as swift, js, python or sql, and supply a filename if desired. Pass the resulting PNG to a Save File or Copy to Clipboard action. The action uses your saved appearance without custom photos or line overrides.
 
 Privacy and limits
 
-TinCode remembers appearance settings on this Mac. Press ⌘S to save your code. Personal photos remain in the current session. Review your snippet for private information before sharing it.
+TinCedor remembers appearance settings on this Mac. Press ⌘S to save your code. Personal photos remain in the current session. Review your snippet for private information before sharing it.
 
 A snippet can contain up to 60,000 UTF-16 code units and 2,000 lines. PNG and JPEG images are limited to 48 megapixels, 24,000 pixels in width and 32,000 pixels in height. If you reach a limit, reduce the scale or split the snippet.
 

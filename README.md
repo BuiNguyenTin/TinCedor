@@ -1,32 +1,34 @@
-# TinCode
+# <img src="docs/icon.png" alt="" width="44" align="center"> TinCedor
 
 **English** · [Tiếng Việt](README.vi.md)
 
-Turn source code into an image for a slide, a blog post, or a README. TinCode is a native macOS app with an English interface. Edit directly in the preview, choose a theme, and copy a PNG without leaving the app. All processing happens on your Mac.
+Turn source code into an image for a slide, a blog post, or a README. TinCedor is a native macOS app with an English interface. Edit directly in the preview, choose a theme, and copy a PNG without leaving the app. All processing happens on your Mac.
 
 [Build](#build) · [Create a snippet](#snippet) · [Keyboard shortcuts](#keys) · [Tests](#tests) · [Source guide](#source)
 
-![TinCode showing a Swift function and the controls for syntax colors, background, typography and frame](docs/editor.png)
+![TinCedor showing a Swift function and the controls for syntax colors, background, typography and frame](docs/editor.png)
 
 *Edit the code in the center. The inspector on the right controls the exported image. The zoom buttons at the bottom only change the preview.*
 
 <a id="build"></a>
 ## Build and run
 
-TinCode targets **macOS 14 or later**. Version 1.2 was tested on Apple Silicon with Swift 6.4.4 and macOS SDK 27.3. Install the Xcode Command Line Tools or Xcode for the Swift compiler and macOS SDK. For Apple Shortcuts metadata, the build script looks for Xcode at `/Applications/Xcode.app`.
+TinCedor targets **macOS 14 or later**. Version 1.3 was tested on Apple Silicon with Swift 6.4.4 and macOS SDK 27.3. Install the Xcode Command Line Tools or Xcode for the Swift compiler and macOS SDK. For Apple Shortcuts metadata, the build script looks for Xcode at `/Applications/Xcode.app`.
 
 ```sh
-git clone https://github.com/BuiNguyenTin/TinCode.git
-cd TinCode
+git clone https://github.com/BuiNguyenTin/TinCedor.git
+cd TinCedor
 
 # Build for this Mac and apply a local signature
 ./build.command
 
 # Launch the app
-open .build/TinCode.app
+open .build/TinCedor.app
 ```
 
-To keep the app in Applications, run `open .build` and drag **TinCode.app** to Applications in Finder. The build is signed locally (ad hoc) and has not been notarized by Apple.
+To keep the app in Applications, run `open .build` and drag **TinCedor.app** to Applications in Finder. The build is signed locally (ad hoc) and has not been notarized by Apple.
+
+**Upgrading from TinCode** — Save any work in the old app before closing it. Open **TinCedor.app** with the bright turquoise icon. On first launch, TinCedor imports your saved appearance. If you pinned the previous app to the Dock, replace its shortcut with TinCedor.
 
 If you downloaded the source as a ZIP, extract it and open Terminal in the folder containing `build.command`. Skip the first two commands. If the scripts lack execute permissions, run `chmod +x build.command test.command`.
 
@@ -88,7 +90,7 @@ Launch a build with Shortcuts metadata, then look for **Create Code Image** in S
 ## Privacy and limits
 
 - The app loads syntax rules only when needed. Zoom and frame effects reuse the existing text layout. Photo previews use smaller buffers than high-resolution exports.
-- TinCode processes code locally and never executes your snippets. It remembers appearance settings. Press `⌘S` to save your code. Personal background photos stay in the current session.
+- TinCedor processes code locally and never executes your snippets. It remembers appearance settings. Press `⌘S` to save your code. Personal background photos stay in the current session.
 - Each snippet can contain up to 60,000 UTF-16 code units and 2,000 lines. PNG and JPEG exports are limited to 48 megapixels, 24,000 pixels wide and 32,000 pixels high. Reduce the scale or split the snippet if needed.
 
 <a id="tests"></a>
@@ -120,8 +122,8 @@ Tests cover PDF text selection and pagination, repeated zoom steps, pinch calcul
 | [Tools/Icon.swift](Tools/Icon.swift) | App icon and ICNS generation |
 | [Tests/main.swift](Tests/main.swift) | Automated checks |
 
-The [in-app guide](Resources/Help.txt) is also available from **Help → TinCode Help**.
+The [in-app guide](Resources/Help.txt) is also available from **Help → TinCedor Help**.
 
 ## Third-party software
 
-TinCode bundles [Highlight.js](https://github.com/highlightjs/highlight.js) 11.11.1 for offline highlighting. The [bundled script](Resources/highlight.min.js) comes from [Highlightr](https://github.com/raspu/Highlightr/blob/master/src/assets/highlighter/highlight.min.js), Git blob `cca4de28fb36660e235d193dfee000932d342db4`. See the [Highlight.js BSD 3-Clause license](Resources/LICENSE-highlight.txt).
+TinCedor bundles [Highlight.js](https://github.com/highlightjs/highlight.js) 11.11.1 for offline highlighting. The [bundled script](Resources/highlight.min.js) comes from [Highlightr](https://github.com/raspu/Highlightr/blob/master/src/assets/highlighter/highlight.min.js), Git blob `cca4de28fb36660e235d193dfee000932d342db4`. See the [Highlight.js BSD 3-Clause license](Resources/LICENSE-highlight.txt).

@@ -8,6 +8,13 @@ class Delegate:NSObject,NSApplicationDelegate,NSWindowDelegate {
     var menus=NSMenu()
     var host:NSHostingView<Interface>!
     func applicationDidFinishLaunching(_ notification:Notification){
+        // Carry over only the saved appearance when upgrading from the previous bundle.
+        let defaults = UserDefaults.standard
+        if !testing, defaults.object(forKey:"appearance1") == nil,
+           let data = defaults.persistentDomain(forName:"dev.tin.tincode.mac")?["appearance1"] as? Data,
+           (try? JSONDecoder().decode(Style.self, from:data)) != nil {
+            defaults.set(data, forKey:"appearance1")
+        }
         // Shortcuts can launch us in the background.
         if NSApp.activationPolicy() == .prohibited {return}
         if !NSRunningApplication.current.isHidden {show()}
@@ -23,7 +30,7 @@ class Delegate:NSObject,NSApplicationDelegate,NSWindowDelegate {
         let rect=NSRect(x:0,y:0,width:min(1240,screen.width-32),height:min(800,screen.height-36))
         let w=NSWindow(contentRect:rect,styleMask:[.titled,.closable,.resizable,.miniaturizable,.fullSizeContentView],backing:.buffered,defer:false)
         window=w;studio.window=w
-        w.title="TinCode";w.titleVisibility = .hidden;w.titlebarAppearsTransparent=true
+        w.title="TinCedor";w.titleVisibility = .hidden;w.titlebarAppearsTransparent=true
         w.isMovableByWindowBackground=false
         w.isReleasedWhenClosed=false
         w.backgroundColor=NSColor(hex:"1B1D23")
@@ -33,7 +40,7 @@ class Delegate:NSObject,NSApplicationDelegate,NSWindowDelegate {
         self.host=host;host.sizingOptions=[];host.frame=NSRect(origin:.zero,size:w.frame.size)
         w.contentView=host
         w.center()
-        if !testing {w.setFrameAutosaveName("TinCodeWorkspace")}
+        if !testing {w.setFrameAutosaveName("TinCedorWorkspace")}
         DispatchQueue.main.async{[weak self] in
             guard let self=self,let e=self.studio.editor else{return}
             self.window.makeFirstResponder(e)
@@ -81,12 +88,12 @@ class Delegate:NSObject,NSApplicationDelegate,NSWindowDelegate {
             if mine{item.target=self}
         }
         func sys(_ m:NSMenu,_ title:String,_ action:String,_ k:String="",_ mod:NSEvent.ModifierFlags = .command){put(m,title,NSSelectorFromString(action),k,mod,false)}
-        let app=menu("TinCode")
-        sys(app,"About TinCode","orderFrontStandardAboutPanel:")
+        let app=menu("TinCedor")
+        sys(app,"About TinCedor","orderFrontStandardAboutPanel:")
         app.addItem(.separator())
-        sys(app,"Hide TinCode","hide:","h");sys(app,"Hide Others","hideOtherApplications:","h",[.option,.command])
+        sys(app,"Hide TinCedor","hide:","h");sys(app,"Hide Others","hideOtherApplications:","h",[.option,.command])
         sys(app,"Show All","unhideAllApplications:")
-        app.addItem(.separator());sys(app,"Quit TinCode","terminate:","q")
+        app.addItem(.separator());sys(app,"Quit TinCedor","terminate:","q")
         let file=menu("File")
         put(file,"New Snippet",#selector(newDoc),"n")
         put(file,"Open File…",#selector(openDoc),"o")
@@ -117,7 +124,7 @@ class Delegate:NSObject,NSApplicationDelegate,NSWindowDelegate {
         sys(win,"Minimize","performMiniaturize:","m")
         sys(win,"Zoom","performZoom:")
         let helpMenu=menu("Help")
-        put(helpMenu,"TinCode Help",#selector(help),"/",[.shift,.command])
+        put(helpMenu,"TinCedor Help",#selector(help),"/",[.shift,.command])
         NSApp.mainMenu=menus
     }
     func check() throws {

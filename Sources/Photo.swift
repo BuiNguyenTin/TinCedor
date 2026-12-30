@@ -10,11 +10,11 @@ final class Photo {
     private var cached:(size:Int,blur:CGFloat,image:CGImage)?
     init(_ url:URL)throws{
         guard let src=CGImageSourceCreateWithURL(url as CFURL,[kCGImageSourceShouldCache:false] as CFDictionary) else {
-            throw TinCodeError.message("Couldn’t open this photo.")
+            throw TinCedorError.message("Couldn’t open this photo.")
         }
         source=src
         guard image(0,maxPixels:1440) != nil else{
-            throw TinCodeError.message("Couldn’t open this image. Try a JPEG or PNG file.")
+            throw TinCedorError.message("Couldn’t open this image. Try a JPEG or PNG file.")
         }
     }
     func releaseCache(){cached=nil}

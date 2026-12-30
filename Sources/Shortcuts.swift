@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 import Foundation
 struct MakeCodeImage:AppIntent {
     static let title: LocalizedStringResource = "Create Code Image"
-    static let description = IntentDescription("Highlight a code snippet and return a PNG image using TinCode.")
+    static let description = IntentDescription("Highlight a code snippet and return a PNG image using TinCedor.")
     static let openAppWhenRun = false
     @Parameter(title:"Source Code") var code:String
     @Parameter(title:"Language (e.g. swift, js, python, sql)") var language:String?
@@ -21,6 +21,6 @@ struct MakeCodeImage:AppIntent {
     }
     @MainActor func perform() async throws -> some IntentResult & ReturnsValue<IntentFile>{
         let data=try generate(code,language,filename)
-        return .result(value:IntentFile(data:data,filename:"TinCode.png",type:.png))
+        return .result(value:IntentFile(data:data,filename:"TinCedor.png",type:.png))
     }
 }
