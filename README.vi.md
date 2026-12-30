@@ -4,14 +4,36 @@
 
 **Tạo ảnh từ mã nguồn ngay trên macOS.** Dán một đoạn mã, chọn màu và sao chép ảnh vào slide, tài liệu hoặc bài viết. TinCedor có giao diện tiếng Anh, hoạt động ngoại tuyến và không yêu cầu tài khoản.
 
-[Biên dịch](#build) · [Cách dùng](#usage) · [Phím tắt](#keys) · [Kiểm thử](#test) · [Cấu trúc mã nguồn](#source)
+**[Tải TinCedor 1.3.1 cho Mac (.dmg)](https://github.com/BuiNguyenTin/TinCedor/releases/download/v1.3.1/TinCedor-1.3.1.dmg)** · macOS 14 Sonoma trở lên · Apple silicon và Intel
+
+[Cài đặt](#install) · [Biên dịch từ mã nguồn](#build) · [Cách dùng](#usage) · [Phím tắt](#keys) · [Kiểm thử](#test) · [Cấu trúc mã nguồn](#source)
 
 ![Cửa sổ TinCedor với đoạn Swift ở giữa và bảng điều chỉnh màu sắc, kiểu chữ, khung ảnh bên phải](docs/editor.png)
 
 *Bạn có thể sửa mã ngay trong khung xem trước. Thanh trên dùng để mở, dán và xuất mã. Bảng bên phải điều chỉnh giao diện. Thanh dưới cho biết số dòng, kích thước ảnh xuất và độ phóng đại khi xem.*
 
+<a id="install"></a>
+## Cài đặt trên macOS
+
+1. Tải **[TinCedor-1.3.1.dmg](https://github.com/BuiNguyenTin/TinCedor/releases/download/v1.3.1/TinCedor-1.3.1.dmg)**. Bạn không cần cài Xcode. Nếu đang cập nhật, hãy lưu nội dung và thoát TinCedor trước.
+2. Nhấp đúp vào tệp DMG trong **Tải về**. Trong cửa sổ vừa mở, kéo **TinCedor.app** vào **Applications (Ứng dụng)**. Chọn **Thay thế** nếu muốn cập nhật bản cũ.
+3. Đợi sao chép xong, nhấn nút đẩy đĩa bên cạnh **TinCedor** trong Finder rồi mở **Ứng dụng → TinCedor**.
+
+**Lần mở đầu tiên.** Bản này được ký cục bộ (ad hoc) và chưa được Apple công chứng. Nếu macOS không xác minh được nhà phát triển, hãy đọc [hướng dẫn của Apple](https://support.apple.com/vi-vn/guide/mac-help/mh40616/mac). Chỉ khi tin cậy nguồn tải, sau lần mở đầu tiên bạn có thể vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật** và chọn **Vẫn mở (Open Anyway)** cho TinCedor. Nếu macOS cảnh báo có phần mềm độc hại hoặc tệp bị hỏng, hãy dừng cài đặt và kiểm tra tệp.
+
+<details>
+<summary>Kiểm tra tệp tải về bằng SHA-256</summary>
+
+Chạy lệnh sau trong Terminal và so sánh kết quả với mã SHA-256 trên [trang phát hành v1.3.1](https://github.com/BuiNguyenTin/TinCedor/releases/tag/v1.3.1). Nếu hai mã khác nhau, hãy bỏ tệp vừa tải.
+
+```sh
+shasum -a 256 ~/Downloads/TinCedor-1.3.1.dmg
+```
+
+</details>
+
 <a id="build"></a>
-## Biên dịch và mở ứng dụng
+## Biên dịch từ mã nguồn
 
 Đích triển khai là **macOS 14 trở lên**. Bản 1.3.1 đã được kiểm thử trên Apple Silicon với Swift 6.4.4 và macOS SDK 27.3. Cần bộ công cụ dòng lệnh của Xcode hoặc Xcode có sẵn trình biên dịch Swift và SDK macOS. Để tạo tác vụ cho ứng dụng Phím tắt, hãy cài Xcode tại `/Applications/Xcode.app`.
 
@@ -28,9 +50,11 @@ open .build/TinCedor.app
 
 Bạn có thể kéo `.build/TinCedor.app` vào thư mục **Ứng dụng** để dùng lâu dài. Trong Finder, nhấn `⌘⇧.` để hiện thư mục ẩn. Bản dựng được ký cục bộ (ad hoc), chưa được Apple công chứng.
 
+Để tạo bộ cài dùng chung cho Mac Apple silicon và Intel, chạy [`./package-dmg.command`](package-dmg.command). Tập lệnh biên dịch cả hai kiến trúc, ký ứng dụng cục bộ, kiểm tra tệp đĩa và in mã SHA-256. Tệp tạo ra nằm tại `.build/TinCedor-1.3.1.dmg`.
+
 **Nâng cấp từ TinCode** — Lưu nội dung đang sửa trước khi đóng bản cũ. Mở **TinCedor.app** có biểu tượng xanh ngọc sáng. Ở lần mở đầu tiên, TinCedor sẽ đọc lại thiết lập giao diện đã lưu. Nếu đã ghim bản cũ trên Dock, hãy thay bằng biểu tượng TinCedor.
 
-Nếu tải mã nguồn bằng **Code → Download ZIP**, hãy giải nén và mở Terminal trong thư mục chứa `build.command`. Bỏ qua hai lệnh đầu. Nếu Terminal báo `Permission denied`, chạy `chmod +x build.command test.command` rồi thử lại.
+Nếu tải mã nguồn bằng **Code → Download ZIP**, hãy giải nén và mở Terminal trong thư mục chứa `build.command`. Bỏ qua hai lệnh đầu. Nếu Terminal báo `Permission denied`, chạy `chmod +x build.command test.command package-dmg.command` rồi thử lại.
 
 <a id="usage"></a>
 ## Tạo ảnh đầu tiên

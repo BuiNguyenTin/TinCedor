@@ -4,14 +4,36 @@
 
 Turn source code into an image for a slide, a blog post, or a README. TinCedor is a native macOS app with an English interface. Edit directly in the preview, choose a theme, and copy a PNG without leaving the app. All processing happens on your Mac.
 
-[Build](#build) · [Create a snippet](#snippet) · [Keyboard shortcuts](#keys) · [Tests](#tests) · [Source guide](#source)
+**[Download TinCedor 1.3.1 for Mac (.dmg)](https://github.com/BuiNguyenTin/TinCedor/releases/download/v1.3.1/TinCedor-1.3.1.dmg)** · macOS 14 Sonoma or later · Apple silicon and Intel
+
+[Install](#install) · [Build from source](#build) · [Create a snippet](#snippet) · [Keyboard shortcuts](#keys) · [Tests](#tests) · [Source guide](#source)
 
 ![TinCedor showing a Swift function and the controls for syntax colors, background, typography and frame](docs/editor.png)
 
 *Edit the code in the center. The inspector on the right controls the exported image. The zoom buttons at the bottom only change the preview.*
 
+<a id="install"></a>
+## Install on macOS
+
+1. Download **[TinCedor-1.3.1.dmg](https://github.com/BuiNguyenTin/TinCedor/releases/download/v1.3.1/TinCedor-1.3.1.dmg)**. You do not need Xcode. If upgrading, save your work and quit TinCedor first.
+2. Double-click the DMG in **Downloads**. In the window that opens, drag **TinCedor.app** onto **Applications**. Choose **Replace** if you are updating an older copy.
+3. Wait for the copy to finish. In Finder, eject **TinCedor**, then open **Applications → TinCedor**.
+
+**First launch.** This build has a local ad hoc signature and has not been notarized by Apple. If macOS cannot verify the developer, review [Apple’s guidance](https://support.apple.com/guide/mac-help/mh40616/mac). Only if you trust this download, go to **System Settings → Privacy & Security** after the first launch attempt and choose **Open Anyway** for TinCedor. If macOS reports malware or a damaged file, stop and check the download.
+
+<details>
+<summary>Verify the download with SHA-256</summary>
+
+Run this in Terminal and compare the result with the checksum in the [v1.3.1 release notes](https://github.com/BuiNguyenTin/TinCedor/releases/tag/v1.3.1). If the values differ, discard the file.
+
+```sh
+shasum -a 256 ~/Downloads/TinCedor-1.3.1.dmg
+```
+
+</details>
+
 <a id="build"></a>
-## Build and run
+## Build from source
 
 TinCedor targets **macOS 14 or later**. Version 1.3.1 was tested on Apple Silicon with Swift 6.4.4 and macOS SDK 27.3. Install the Xcode Command Line Tools or Xcode for the Swift compiler and macOS SDK. For Apple Shortcuts metadata, the build script looks for Xcode at `/Applications/Xcode.app`.
 
@@ -28,9 +50,11 @@ open .build/TinCedor.app
 
 To keep the app in Applications, run `open .build` and drag **TinCedor.app** to Applications in Finder. The build is signed locally (ad hoc) and has not been notarized by Apple.
 
+To build the universal installer, run [`./package-dmg.command`](package-dmg.command). It compiles both architectures, signs the app locally, verifies the disk image and prints the SHA-256 checksum. The output is `.build/TinCedor-1.3.1.dmg`.
+
 **Upgrading from TinCode** — Save any work in the old app before closing it. Open **TinCedor.app** with the bright turquoise icon. On first launch, TinCedor imports your saved appearance. If you pinned the previous app to the Dock, replace its shortcut with TinCedor.
 
-If you downloaded the source as a ZIP, extract it and open Terminal in the folder containing `build.command`. Skip the first two commands. If the scripts lack execute permissions, run `chmod +x build.command test.command`.
+If you downloaded the source as a ZIP, extract it and open Terminal in the folder containing `build.command`. Skip the first two commands. If the scripts lack execute permissions, run `chmod +x build.command test.command package-dmg.command`.
 
 <a id="snippet"></a>
 ## Create your first snippet
