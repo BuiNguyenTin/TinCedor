@@ -146,6 +146,10 @@ struct SavePanel:View{
                     HStack{Text("Quality");Slider(value:$m.doc.style.jpegQuality,in:0.4...1);Text("\(Int(m.doc.style.jpegQuality*100))%")}
                     if m.doc.style.backdrop == -1 {Text("JPEG replaces transparency with white.").foregroundStyle(muted)}
                 }
+            } else if m.doc.style.kind == .pdf {
+                let n=m.layout.pages().count
+                Text(n == 1 ? "One page with selectable code, sized to the frame.":"\(n) pages with selectable code. Long snippets break between lines.")
+                    .fixedSize(horizontal:false,vertical:true).foregroundStyle(muted)
             } else{
                 Text(m.doc.style.kind == .html ? "Standalone HTML with inline CSS and selectable code. Custom photos are omitted.":"Rich text with syntax colors for Word, Pages, or Keynote.").fixedSize(horizontal:false,vertical:true).foregroundStyle(muted)
             }
@@ -154,10 +158,12 @@ struct SavePanel:View{
                 Spacer()
                 Button("Export "+m.doc.style.kind.rawValue+"…"){dismiss();DispatchQueue.main.async{m.export()}}.buttonStyle(Key(prominent:true))
             }
-        }.padding(18).frame(width:302)
+        }.padding(18).frame(width:334)
     }
 }
 func resolution(_ m:Studio)->String {
+    if m.doc.style.kind == .pdf {return "PDF"}
+    if !m.doc.style.kind.image {return m.doc.style.kind.rawValue}
     let n=m.doc.style.scale
     return "\(Int(m.layout.size.width)*n) × \(Int(m.layout.size.height)*n) px"
 }

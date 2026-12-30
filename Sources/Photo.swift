@@ -5,29 +5,37 @@ import UniformTypeIdentifiers
 
 // Keep the imported photo in this document only. Limit decoding to a useful size.
 final class Photo {
-    private let original:CGImage
+    private let source:CGImageSource
     private static let context=CIContext(options:[.cacheIntermediates:false])
-    private var last:(CGFloat,CGImage)?
+    private var cached:(size:Int,blur:CGFloat,image:CGImage)?
     init(_ url:URL)throws{
-        let opts:[CFString:Any]=[kCGImageSourceCreateThumbnailFromImageAlways:true,kCGImageSourceCreateThumbnailWithTransform:true,kCGImageSourceThumbnailMaxPixelSize:3200]
-        guard let source=CGImageSourceCreateWithURL(url as CFURL,nil),
-              let img=CGImageSourceCreateThumbnailAtIndex(source,0,opts as CFDictionary) else{
+        guard let src=CGImageSourceCreateWithURL(url as CFURL,[kCGImageSourceShouldCache:false] as CFDictionary) else {
+            throw TinCodeError.message("Couldn’t open this photo.")
+        }
+        source=src
+        guard image(0,maxPixels:1440) != nil else{
             throw TinCodeError.message("Couldn’t open this image. Try a JPEG or PNG file.")
         }
-        original=img
     }
-    func image(_ blur:CGFloat)->CGImage {
-        if blur==0{return original}
-        if let (amount,img)=last,amount==blur{return img}
-        let ci=CIImage(cgImage:original)
-        let radius=blur*CGFloat(max(original.width,original.height))/1200
-        let f=ci.clampedToExtent().applyingGaussianBlur(sigma:radius).cropped(to:ci.extent)
-        let result=Photo.context.createCGImage(f,from:ci.extent) ?? original
-        last=(blur,result)
+    func releaseCache(){cached=nil}
+    func image(_ blur:CGFloat,maxPixels:Int)->CGImage? {
+        let limit=min(3200,max(1,maxPixels))
+        if let last=cached,last.size>=limit,last.blur==blur{return last.image}
+        let opts:[CFString:Any]=[kCGImageSourceCreateThumbnailFromImageAlways:true,kCGImageSourceCreateThumbnailWithTransform:true,kCGImageSourceThumbnailMaxPixelSize:limit,kCGImageSourceShouldCache:false]
+        guard let original=CGImageSourceCreateThumbnailAtIndex(source,0,opts as CFDictionary) else{return cached?.image}
+        var result=original
+        if blur>0 {
+            let ci=CIImage(cgImage:original)
+            let radius=blur*CGFloat(max(original.width,original.height))/1200
+            let f=ci.clampedToExtent().applyingGaussianBlur(sigma:radius).cropped(to:ci.extent)
+            result=Photo.context.createCGImage(f,from:ci.extent) ?? original
+        }
+        // Larger export buffers belong to the current page only.
+        if limit<=1440 {cached=(limit,blur,result)}
         return result
     }
-    func draw(in rect:NSRect,style:Style){
-        let cg=image(style.blur)
+    func draw(in rect:NSRect,style:Style,maxPixels:Int){
+        guard let cg=image(style.blur,maxPixels:maxPixels) else{return}
         let w=CGFloat(cg.width),h=CGFloat(cg.height)
         let img=NSImage(cgImage:cg,size:NSSize(width:w,height:h))
         let zoom=max(rect.width/w,rect.height/h)

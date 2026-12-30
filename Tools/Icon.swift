@@ -12,8 +12,19 @@ func mark(_ n:Int,_ inset:Bool,_ path:String)throws{
         cx.addPath(outline);cx.fillPath();cx.restoreGState()
     }
     cx.addPath(outline);cx.clip()
-    let grad=CGGradient(colorsSpace:CGColorSpace(name:CGColorSpace.sRGB)!,colors:[NSColor(srgbRed:1,green:0.94,blue:0.66,alpha:1).cgColor,NSColor(srgbRed:1,green:0.74,blue:0.33,alpha:1).cgColor,NSColor(srgbRed:1,green:0.51,blue:0.22,alpha:1).cgColor] as CFArray,locations:nil)!
-    cx.drawLinearGradient(grad,start:point(200,1024),end:point(850,0),options:[.drawsAfterEndLocation,.drawsBeforeStartLocation])
+    // Deterministic gradient stops compress well at Retina sizes.
+    cx.saveGState()
+    cx.translateBy(x:200,y:1024)
+    cx.rotate(by:atan2(-1024.0,650.0))
+    cx.setShouldAntialias(false)
+    for i in -1...255 {
+        let t=CGFloat(max(i,0))/255
+        let green = t < 0.5 ? 0.94-t*0.40 : 0.74-(t-0.5)*0.46
+        let blue = t < 0.5 ? 0.66-t*0.66 : 0.33-(t-0.5)*0.22
+        cx.setFillColor(red:1,green:green,blue:blue,alpha:1)
+        cx.fill(CGRect(x:i<0 ? -2048:CGFloat(i)*4.74,y:-2048,width:(i<0 || i==255) ? 2050:5.0,height:4096))
+    }
+    cx.restoreGState()
     cx.setLineJoin(.round);cx.setLineCap(.round)
     cx.setStrokeColor(NSColor(srgbRed:0.12,green:0.1,blue:0.14,alpha:1).cgColor)
     cx.setLineWidth(82)

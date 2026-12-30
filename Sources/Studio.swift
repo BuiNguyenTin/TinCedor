@@ -17,11 +17,12 @@ class Studio:ObservableObject {
             saved.lines="";saved.start=1
             UserDefaults.standard.set(try? JSONEncoder().encode(saved),forKey:"appearance1")
         }
+        if doc.style.backdrop != -4 {doc.photo?.releaseCache()}
         if !inBatch {refresh()}
     }}
     @Published private(set) var layout:Layout
-    @Published var zoom:CGFloat=0
-    @Published var actualZoom:CGFloat=1
+    let preview=PreviewZoom()
+    @Published var inspectorVisible=true
     @Published var notice:String?
     var counter=0
     var inBatch=false
@@ -38,7 +39,7 @@ class Studio:ObservableObject {
         doc=input
         layout=Layout(input)
     }
-    func refresh(){layout=Layout(doc)}
+    func refresh(){layout=Layout(doc,reusing:layout)}
     func tell(_ message:String) {
         notice=message;counter+=1;let ticket=counter
         DispatchQueue.main.asyncAfter(deadline:.now()+2.7){[weak self] in
@@ -81,7 +82,7 @@ class Studio:ObservableObject {
         a.title=title ?? (t.isEmpty ? "":"Snippet")
         a.style.lines="";a.style.start=1
         original=title == nil ? "":t
-        zoom=0
+        preview.fit()
         doc=a
         DispatchQueue.main.async { [weak self] in
             guard let e=self?.editor else{return}
@@ -113,7 +114,7 @@ class Studio:ObservableObject {
         do{
             let data=try layout.export(type)
             let pb=NSPasteboard.general
-            let key:NSPasteboard.PasteboardType=type == .rtf ? .rtf:(type == .html ? .html:.png)
+            let key:NSPasteboard.PasteboardType=type == .pdf ? .pdf:(type == .rtf ? .rtf:(type == .html ? .html:.png))
             pb.clearContents()
             guard pb.setData(data,forType:key) else{throw TinCodeError.message("Couldn’t copy to the clipboard.")}
             if type == .rtf {pb.setString(doc.code,forType:.string)}
@@ -121,9 +122,9 @@ class Studio:ObservableObject {
             tell(type == .png ? "PNG copied to the clipboard":"Copied "+type.rawValue)
         }catch{self.error(error)}
     }
-    func export(){
+    func export(as override:FileKind?=nil){
         let p=NSSavePanel()
-        let kind=doc.style.kind
+        let kind=override ?? doc.style.kind
         let name=(base as NSString).deletingPathExtension
         p.nameFieldStringValue=name+"."+kind.ext
         p.allowedContentTypes=[UTType(filenameExtension:kind.ext) ?? .data]
@@ -133,6 +134,6 @@ class Studio:ObservableObject {
         catch{self.error(error)}
     }
     func reset(){
-        doc.style=Style();zoom=0;tell("Appearance reset")
+        doc.style=Style();preview.fit();tell("Appearance reset")
     }
 }

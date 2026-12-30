@@ -16,16 +16,34 @@ final class Syntax {
     let js = JSContext()!
     private(set) var languages:[Language]=[]
     var cache:(String,String,[Token])?
+    private var entries=[String:Data]()
+    private var imports=[String:[String]]()
+    private(set) var loaded=Set<String>()
+    private func register(_ name:String) {
+        guard !loaded.contains(name),let data=entries[name],
+              let plain=try? (data as NSData).decompressed(using:.zlib) as Data,
+              let script=String(data:plain,encoding:.utf8) else{return}
+        loaded.insert(name)
+        js.evaluateScript(script)
+        for child in imports[name] ?? [] {register(child)}
+    }
     init() {
-        guard let url=Bundle.main.url(forResource:"highlight.min",withExtension:"js"),let s=try? String(contentsOf:url,encoding:.utf8) else { return }
-        js.evaluateScript(s)
+        guard let url=Bundle.main.url(forResource:"Syntax",withExtension:"bin"),
+              let data=try? Data(contentsOf:url,options:.mappedIfSafe),
+              let archive=try? PropertyListSerialization.propertyList(from:data,format:nil) as? [String:Any],
+              let table=archive["entries"] as? [String:Data],
+              let deps=archive["imports"] as? [String:[String]],
+              let meta=archive["index"] as? [[String]] else {return}
+        entries=table
+        imports=deps
+        register("core")
         // Pass snippet text as a value. It is never evaluated as JavaScript.
-        let meta = js.evaluateScript("""
+        js.evaluateScript("""
         function paintSnippet(s,language) {
           let m=hljs.highlight(s,{language:language,ignoreIllegals:true}), p=0, out=[];
           function visit(n,t) {
             if(typeof n==='string') {
-              if(t && n.length) out.push([p,n.length,t]);
+              if(t>1 && n.length) out.push([p,n.length,t]);
               p+=n.length; return;
             }
             let scope=(n.scope||'').split('.')[0];
@@ -40,8 +58,7 @@ final class Syntax {
           visit(m._emitter.rootNode,1);
           return out;
         }
-        hljs.listLanguages().map(k=>[k,hljs.getLanguage(k).name||k,...(hljs.getLanguage(k).aliases||[])])
-        """)?.toArray() as? [[String]] ?? []
+        """)
         languages=meta.map{Language(id:$0[0],label:$0[0]=="xml" ? "HTML / XML" : $0[1],aliases:Array($0.dropFirst(2)))}.sorted{$0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending}
     }
     var popular:[String] { ["swift","javascript","typescript","python","java","sql","cpp","csharp","css","xml","json","go","rust","bash","php","kotlin","plaintext"] }
@@ -53,12 +70,15 @@ final class Syntax {
         return languages.first{$0.id==key || $0.aliases.contains(key)}?.id
     }
     func detect(_ code:String)->String {
+        let candidates=popular+["ruby","c","yaml","dart","markdown","r","dockerfile"]
+        candidates.forEach(register)
         let h=js.objectForKeyedSubscript("hljs")
-        let s=h?.invokeMethod("highlightAuto",withArguments:[String(code.prefix(3000)),popular+["ruby","c","yaml","dart","markdown","r","dockerfile"]])
+        let s=h?.invokeMethod("highlightAuto",withArguments:[String(code.prefix(3000)),candidates])
         return s?.objectForKeyedSubscript("language")?.toString().flatMap{v in v=="undefined" ? nil:v} ?? "plaintext"
     }
     func tokens(_ code:String,_ lang:String)->[Token] {
         if let c=cache, c.1==lang,c.0.utf8.elementsEqual(code.utf8){return c.2}
+        register(lang)
         let n=code.utf16.count
         let result=js.objectForKeyedSubscript("paintSnippet")?.call(withArguments:[code,lang])?.toArray() as? [[Int]] ?? []
         let tokens=result.compactMap{ a -> Token? in

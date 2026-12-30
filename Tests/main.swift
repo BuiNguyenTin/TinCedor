@@ -1,4 +1,5 @@
 import Cocoa
+import PDFKit
 import UniformTypeIdentifiers
 
 let app=NSApplication.shared
@@ -8,6 +9,7 @@ func verify(_ ok:Bool,_ label:String) {
 }
 let l=Layout(Snippet())
 verify(sy.languages.count==192,"Grammar count")
+verify(sy.loaded == ["core","swift"],"Start with only Swift and the core")
 verify(Set(Theme.all.map{$0.colors}).count==120,"Distinct palettes")
 verify(l.rows.count==10 && l.rows.last?.number==10,"Row count")
 for lang in sy.languages {
@@ -18,6 +20,7 @@ for lang in sy.languages {
 for (lang,sample) in [("swift",demo),("javascript","const color = 0;"),("python","def say_hi():\n    print(42)"),("sql","SELECT name FROM users WHERE age > 21"),("xml","<div>Example</div>"),("java","public class App { }")]{
     verify(!sy.tokens(sample,lang).isEmpty,"Syntax "+lang)
 }
+verify(sy.loaded.count == 193, "All packaged grammar modules load on demand")
 print("OK · 192 grammars, 120 themes")
 let png=try l.export(.png)
 for kind in [FileKind.png,.jpg]{
@@ -67,3 +70,59 @@ let intent=MakeCodeImage()
 let shortcut=try MainActor.assumeIsolated { try intent.generate("SELECT 1","sql","test.sql") }
 verify(NSBitmapImageRep(data:shortcut) != nil,"Shortcuts PNG")
 print("OK · Shortcuts image generator")
+
+let samplePDF=try l.export(.pdf)
+let sampleDoc=PDFDocument(data:samplePDF)!
+verify(sampleDoc.pageCount==1 && sampleDoc.page(at:0)?.bounds(for:.mediaBox).size==l.size,"PDF matches the frame")
+verify(sampleDoc.string?.contains("greeting")==true,"selectable PDF text")
+var long=Snippet(code:(1...105).map{String(format:"row%04dX", $0)}.joined(separator:"\n"),lang:"plaintext",title:"Example.txt")
+long.style.lines="30-45"
+let longPDF=try Layout(long).pdf()
+let fullPDF=PDFDocument(data:longPDF)!
+verify(fullPDF.pageCount>1, "PDF pagination")
+let extracted=fullPDF.string ?? ""
+for n in 1...105 {
+    let token=String(format:"row%04dX",n)
+    verify(extracted.components(separatedBy:token).count==2,"Missing or repeated PDF marker "+token)
+}
+long.code=String(repeating:"XYZ",count:1250)
+long.style.width=520;long.style.numbers=false;long.style.caption=false
+let wrappedPDF=try Layout(long).pdf()
+let wrappedDocument=PDFDocument(data:wrappedPDF)!
+let wrappedText=(wrappedDocument.string ?? "").filter{"XYZ".contains($0)}
+verify(wrappedDocument.pageCount>1 && wrappedText==long.code, "Wrapped PDF across pages")
+print("OK · PDF frame, selectable text, pagination, line wrapping")
+
+MainActor.assumeIsolated {
+    let studio=Studio(testing:true)
+    let stage=StageScroll(frame:NSRect(x:0,y:0,width:800,height:600))
+    stage.render(studio)
+    let zoom=studio.preview
+    let initial=zoom.scale
+    let originalSize=studio.layout.size
+    verify(stage.gestureRecognizers.contains{$0 is NSMagnificationGestureRecognizer},"Pinch gesture installed")
+    let startWidth=stage.panel.frame.width
+    zoom.step(-1)
+    verify(zoom.scale<initial && stage.panel.frame.width<startWidth,"Minus works immediately in Fit")
+    zoom.set(1)
+    for _ in 0..<5 {zoom.step(-1)}
+    verify(zoom.scale==0.5 && stage.panel.frame.width==originalSize.width/2,"Consecutive minus clicks")
+    zoom.set(1.5)
+    let anchor=NSPoint(x:390,y:230)
+    let before=(stage.contentView.bounds.minX+anchor.x-stage.panel.frame.minX)/zoom.scale
+    zoom.pinch(from:zoom.scale,magnification:0.5,at:anchor)
+    let after=(stage.contentView.bounds.minX+anchor.x-stage.panel.frame.minX)/zoom.scale
+    verify(zoom.scale==2.25 && abs(after-before)<1.5,"Pinch zoom keeps the focal point")
+    zoom.pinch(from:2.25,magnification:-0.5,at:anchor)
+    verify(zoom.scale==1.125,"Pinch to shrink")
+    zoom.set(10);verify(zoom.scale==4,"Maximum zoom")
+    zoom.set(0);verify(zoom.scale==0.05,"Minimum zoom")
+    zoom.fit()
+    verify(abs(initial-zoom.scale)<0.00001 && studio.layout.size==originalSize,"Fit and unchanged export size")
+    let manager=studio.layout.manager
+    studio.doc.style.radius=20
+    verify(studio.layout.manager===manager,"Frame edit reuses the text layout")
+    studio.doc.style.fontSize-=1
+    verify(studio.layout.manager !== manager && studio.layout.step<l.step,"Font minus reflows the text")
+    print("OK · zoom out, repeated steps, pinch, focal point, fit, text reuse and font size")
+}

@@ -1,4 +1,4 @@
-TinCode 1.1  •  Mac Help
+TinCode 1.2  •  Mac Help
 
 Getting started
 
@@ -9,8 +9,10 @@ Open a UTF-8 file, drop it on the preview, or choose Paste Code to replace the e
 • Open Syntax Theme and select Custom to edit individual syntax colors and the editor background.
 • Use the Background menu to pick a solid color, gradient, transparent background or local photo. For a custom image, adjust Blur and Darken.
 • Enable Auto width to fit the frame to your snippet. Long lines wrap without changing the source line numbers.
-• In Line Settings, set the first line number, then enter 2, 4-6 to highlight the displayed lines 2, 4, 5 and 6.
-• Use the curved arrow next to Syntax Theme to reset the appearance. The zoom buttons below the preview only affect what you see on screen.
+• In More Settings, set the first line number, then enter 2, 4-6 to highlight the displayed lines 2, 4, 5 and 6.
+• Pinch with two fingers over the preview to zoom from 5% to 400%. Use the minus and plus buttons for 10-point steps. Click the percentage for actual size, or Fit to see the whole frame. These controls leave the export dimensions unchanged.
+• Click the sidebar icon beside Copy Image to show or hide the inspector. Expand More Settings for the filename, window controls, shadow and highlighted lines.
+• Use the curved arrow next to Syntax Theme to reset the appearance.
 
 Exporting
 
@@ -18,6 +20,7 @@ Use the arrow next to Export to choose a format and scale. Click Export to save 
 
 PNG     A lossless image with optional transparency.
 JPEG    A compressed image with adjustable quality. Transparent areas become white.
+PDF     Selectable code with the current colors, frame and background. Short snippets fit on one page. Longer ones break between visual lines. Choose File → Export PDF to save a PDF without changing your preferred export format.
 HTML    A standalone page with selectable code and inline CSS. The simplified background omits personal photos.
 RTF     Editable text with syntax colors for Word, Pages or Keynote. The receiving app controls how the background appears.
 
@@ -34,6 +37,10 @@ Keyboard shortcuts
 ⇧⌘R          Copy rich text
 ⇧⌘H          Copy HTML
 ⌘E           Export a file
+⇧⌘E          Export PDF
+⌥⌘I          Show or hide the inspector
+⌘1           Actual size
+⌘M           Minimize the window
 ⌘0           Fit the preview to the window
 ⌘= / ⌘−      Zoom in or out
 ⌘Z / ⇧⌘Z     Undo or redo
@@ -46,6 +53,6 @@ Privacy and limits
 
 TinCode remembers appearance settings on this Mac. Press ⌘S to save your code. Personal photos remain in the current session. Review your snippet for private information before sharing it.
 
-A snippet can contain up to 60,000 UTF-16 code units and 2,000 lines. Images are limited to 48 megapixels, 24,000 pixels in width and 32,000 pixels in height. If you reach a limit, reduce the scale or split the snippet.
+A snippet can contain up to 60,000 UTF-16 code units and 2,000 lines. PNG and JPEG images are limited to 48 megapixels, 24,000 pixels in width and 32,000 pixels in height. If you reach a limit, reduce the scale or split the snippet.
 
 Syntax highlighting uses Highlight.js 11.11.1 under the BSD 3-Clause license. See LICENSE-highlight.txt.

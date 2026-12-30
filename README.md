@@ -13,7 +13,7 @@ Turn source code into an image for a slide, a blog post, or a README. TinCode is
 <a id="build"></a>
 ## Build and run
 
-TinCode targets **macOS 14 or later**. Version 1.1 was tested on Apple Silicon with Swift 6.4.4 and macOS SDK 27.3. Install the Xcode Command Line Tools or Xcode for the Swift compiler and macOS SDK. For Apple Shortcuts metadata, the build script looks for Xcode at `/Applications/Xcode.app`.
+TinCode targets **macOS 14 or later**. Version 1.2 was tested on Apple Silicon with Swift 6.4.4 and macOS SDK 27.3. Install the Xcode Command Line Tools or Xcode for the Swift compiler and macOS SDK. For Apple Shortcuts metadata, the build script looks for Xcode at `/Applications/Xcode.app`.
 
 ```sh
 git clone https://github.com/BuiNguyenTin/TinCode.git
@@ -33,11 +33,17 @@ If you downloaded the source as a ZIP, extract it and open Terminal in the folde
 <a id="snippet"></a>
 ## Create your first snippet
 
-1. Click **Paste Code** to replace the example, open a UTF-8 file with **Open File**, or drop a file on the preview.
+1. Click **Paste Code** to replace the example, open a UTF-8 file with the folder icon, or drop a file on the preview.
 2. Open the language menu at the top left. Use **Detect Language** or pick one of 192 syntax grammars. For HTML, choose **HTML / XML**.
 3. Pick a **Syntax Theme** from 20 base palettes and 100 variants. Switch to **Custom** to edit the colors of keywords, strings, comments, and other tokens.
 4. In **Background**, choose a preset, a solid color, a gradient, transparency, or **Choose Image**. For a photo, adjust **Blur** and **Darken**.
 5. Select **Copy Image** for a PNG, or use the arrow next to **Export** to pick a file type and scale.
+
+### Preview controls
+
+Pinch with two fingers over the preview to zoom between 5% and 400%. The **−** and **+** buttons move in steps of ten percentage points. Click the percentage to return to 100% or use **Fit**. This changes only your view. To change the exported text size, use the controls under **Typography**.
+
+The sidebar button beside **Copy Image** hides the inspector. Open **More Settings** to adjust line highlights, window controls, filename visibility and shadow.
 
 ![Sample PNG with a Swift greeting in the Midnight theme on a Sunset background](docs/example.png)
 
@@ -45,7 +51,7 @@ If you downloaded the source as a ZIP, extract it and open Terminal in the folde
 
 ### Highlight lines in a tutorial
 
-If your excerpt starts at line 40 of a longer file, turn on **Line numbers**, open **Line Settings**, and set the first number to `40`. Enter `41, 43-45` to highlight those four lines. Wrapped lines keep their original numbering. Edit the filename at the top to change the caption without renaming the source file.
+If your excerpt starts at line 40 of a longer file, turn on **Line numbers**, open **More Settings**, and set the first number to `40`. Enter `41, 43-45` to highlight those four lines. Wrapped lines keep their original numbering. Edit the filename at the top to change the caption without renaming the source file.
 
 ### Choose an export format
 
@@ -53,6 +59,7 @@ If your excerpt starts at line 40 of a longer file, turn on **Line numbers**, op
 | --- | --- | --- |
 | PNG | Slides and documentation | Lossless image, optional transparency, 1× to 4× |
 | JPEG | Smaller images | Adjustable quality, transparent areas become white |
+| PDF | Handouts and code review | Selectable text, custom page size, automatic breaks between visual lines |
 | HTML | Selectable code on a page | Inline CSS, simplified background, no embedded personal photos |
 | RTF | Word, Pages or Keynote | Editable syntax colors, background support varies by app |
 
@@ -67,6 +74,11 @@ If your excerpt starts at line 40 of a longer file, turn on **Line numbers**, op
 | `⇧⌘C` | Copy a PNG |
 | `⇧⌘R` / `⇧⌘H` | Copy rich text / HTML |
 | `⌘E` | Export with the current settings |
+| `⇧⌘E` | Export a PDF without changing the current format |
+| `⌘−` / `⌘=` | Zoom out / in |
+| `⌘1` | Actual size |
+| `⌥⌘I` | Show or hide the inspector |
+| `⌘M` | Minimize the window |
 | `⌘0` | Fit the preview to the window |
 
 ### Apple Shortcuts
@@ -75,8 +87,9 @@ Launch a build with Shortcuts metadata, then look for **Create Code Image** in S
 
 ## Privacy and limits
 
+- The app loads syntax rules only when needed. Zoom and frame effects reuse the existing text layout. Photo previews use smaller buffers than high-resolution exports.
 - TinCode processes code locally and never executes your snippets. It remembers appearance settings. Press `⌘S` to save your code. Personal background photos stay in the current session.
-- Each snippet can contain up to 60,000 UTF-16 code units and 2,000 lines. Exports are limited to 48 megapixels, 24,000 pixels wide and 32,000 pixels high. Reduce the scale or split the snippet if needed.
+- Each snippet can contain up to 60,000 UTF-16 code units and 2,000 lines. PNG and JPEG exports are limited to 48 megapixels, 24,000 pixels wide and 32,000 pixels high. Reduce the scale or split the snippet if needed.
 
 <a id="tests"></a>
 ## Tests
@@ -89,7 +102,7 @@ Launch a build with Shortcuts metadata, then look for **Create Code Image** in S
 open .build/check
 ```
 
-Tests cover loading the grammars, distinct themes, PNG and JPEG dimensions at every scale, transparency, photo blur, line wrapping, HTML escaping and an RTF round trip with Vietnamese text and emoji. The Shortcuts test covers PNG generation. Running a full workflow in Shortcuts requires a separate manual check.
+Tests cover PDF text selection and pagination, repeated zoom steps, pinch calculations, frame layout reuse, loading the grammars, distinct themes, PNG and JPEG dimensions at every scale, transparency, photo blur, line wrapping, HTML escaping and an RTF round trip with Vietnamese text and emoji. The Shortcuts test covers PNG generation. Running a full workflow in Shortcuts requires a separate manual check.
 
 <a id="source"></a>
 ## Source guide
@@ -101,8 +114,9 @@ Tests cover loading the grammars, distinct themes, PNG and JPEG dimensions at ev
 | [Studio.swift](Sources/Studio.swift), [Canvas.swift](Sources/Canvas.swift) | Document state, clipboard and live editing |
 | [Syntax.swift](Sources/Syntax.swift) | Highlight.js in JavaScriptCore and token colors |
 | [Style.swift](Sources/Style.swift), [Artwork.swift](Sources/Artwork.swift), [Photo.swift](Sources/Photo.swift) | Themes, vector backgrounds and photo processing |
-| [Render.swift](Sources/Render.swift) | Text layout and PNG, JPEG, HTML and RTF exports |
+| [Render.swift](Sources/Render.swift) | Text layout and PNG, JPEG, PDF, HTML and RTF exports |
 | [Shortcuts.swift](Sources/Shortcuts.swift) | Apple Shortcuts action |
+| [Tools/Pack.swift](Tools/Pack.swift) | Compress and index grammar modules for on-demand loading |
 | [Tools/Icon.swift](Tools/Icon.swift) | App icon and ICNS generation |
 | [Tests/main.swift](Tests/main.swift) | Automated checks |
 

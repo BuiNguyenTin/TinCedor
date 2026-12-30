@@ -86,7 +86,7 @@ struct Backdrop:Identifiable {
     ]
 }
 enum FileKind:String,Codable,CaseIterable {
-    case png="PNG",jpg="JPEG",html="HTML",rtf="RTF"
+    case png="PNG",jpg="JPEG",pdf="PDF",html="HTML",rtf="RTF"
     var ext:String { self == .jpg ? "jpg" : rawValue.lowercased() }
     var image:Bool { self == .jpg || self == .png }
 }

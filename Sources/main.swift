@@ -1,12 +1,6 @@
 import Cocoa
 import SwiftUI
 
-final class TinCodeWindow:NSWindow {
-    override func mouseDown(with event:NSEvent) {
-        if event.locationInWindow.y>frame.height-62 { performDrag(with:event) }
-        else{ super.mouseDown(with:event) }
-    }
-}
 class Delegate:NSObject,NSApplicationDelegate,NSWindowDelegate {
     let testing=CommandLine.arguments.contains("--check")
     lazy var studio=Studio(testing:testing)
@@ -27,22 +21,19 @@ class Delegate:NSObject,NSApplicationDelegate,NSWindowDelegate {
         configureMenus()
         let screen=NSScreen.main?.visibleFrame ?? NSRect(x:0,y:0,width:1440,height:900)
         let rect=NSRect(x:0,y:0,width:min(1240,screen.width-32),height:min(800,screen.height-36))
-        let w=TinCodeWindow(contentRect:rect,styleMask:[.titled,.closable,.resizable,.miniaturizable,.fullSizeContentView],backing:.buffered,defer:false)
+        let w=NSWindow(contentRect:rect,styleMask:[.titled,.closable,.resizable,.miniaturizable,.fullSizeContentView],backing:.buffered,defer:false)
         window=w;studio.window=w
         w.title="TinCode";w.titleVisibility = .hidden;w.titlebarAppearsTransparent=true
         w.isMovableByWindowBackground=false
         w.isReleasedWhenClosed=false
         w.backgroundColor=NSColor(hex:"1B1D23")
-        w.minSize=NSSize(width:940,height:607)
+        w.minSize=NSSize(width:820,height:540)
         w.delegate=self
         let host=NSHostingView(rootView:Interface(m:studio))
         self.host=host;host.sizingOptions=[];host.frame=NSRect(origin:.zero,size:w.frame.size)
         w.contentView=host
         w.center()
         if !testing {w.setFrameAutosaveName("TinCodeWorkspace")}
-        for type in [NSWindow.ButtonType.closeButton,.miniaturizeButton,.zoomButton]{
-            if let button=w.standardWindowButton(type){button.toolTip=nil}
-        }
         DispatchQueue.main.async{[weak self] in
             guard let self=self,let e=self.studio.editor else{return}
             self.window.makeFirstResponder(e)
@@ -64,14 +55,17 @@ class Delegate:NSObject,NSApplicationDelegate,NSWindowDelegate {
     @objc func openDoc(){studio.open()}
     @objc func pasteAll(){studio.paste()}
     @objc func export(){studio.export()}
+    @objc func exportPDF(){studio.export(as:.pdf)}
     @objc func save(){studio.saveSource()}
     @objc func copyImage(){studio.copy(.png)}
     @objc func copyRTF(){studio.copy(.rtf)}
     @objc func copyHTML(){studio.copy(.html)}
     @objc func reset(){studio.reset()}
-    @objc func fit(){studio.zoom=0}
-    @objc func bigger(){studio.zoom=min(3,studio.actualZoom+0.1)}
-    @objc func smaller(){studio.zoom=max(0.15,studio.actualZoom-0.1)}
+    @objc func fit(){studio.preview.fit()}
+    @objc func actual(){studio.preview.set(1)}
+    @objc func toggleInspector(){studio.inspectorVisible.toggle()}
+    @objc func bigger(){studio.preview.step(1)}
+    @objc func smaller(){studio.preview.step(-1)}
     @objc func sample(){studio.load(demo,title:"Greeting.swift",lang:"swift")}
     @objc func help(){
         if let url=Bundle.main.url(forResource:"Help",withExtension:"txt"){NSWorkspace.shared.open(url)}
@@ -98,6 +92,7 @@ class Delegate:NSObject,NSApplicationDelegate,NSWindowDelegate {
         put(file,"Open File…",#selector(openDoc),"o")
         put(file,"Save Source Code…",#selector(save),"s")
         file.addItem(.separator());put(file,"Export…",#selector(export),"e")
+        put(file,"Export PDF…",#selector(exportPDF),"e",[.command,.shift])
         put(file,"Load Example",#selector(sample))
         file.addItem(.separator());sys(file,"Close","performClose:","w")
         let edit=menu("Edit")
@@ -111,6 +106,8 @@ class Delegate:NSObject,NSApplicationDelegate,NSWindowDelegate {
         put(edit,"Copy RTF",#selector(copyRTF),"r",[.shift,.command])
         put(edit,"Copy HTML",#selector(copyHTML),"h",[.shift,.command])
         let view=menu("View")
+        put(view,"Toggle Inspector",#selector(toggleInspector),"i",[.option,.command])
+        put(view,"Actual Size",#selector(actual),"1")
         put(view,"Zoom In",#selector(bigger),"=")
         put(view,"Zoom Out",#selector(smaller),"-")
         put(view,"Fit to Window",#selector(fit),"0")
@@ -132,7 +129,7 @@ class Delegate:NSObject,NSApplicationDelegate,NSWindowDelegate {
             host.layoutSubtreeIfNeeded()
             let rep=host.bitmapImageRepForCachingDisplay(in:host.bounds)!
             host.cacheDisplay(in:host.bounds,to:rep)
-            print("UI",host.frame,studio.editor?.frame as Any,studio.actualZoom)
+            print("UI",host.frame,studio.editor?.frame as Any,studio.preview.scale)
             try rep.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:"ui-\(Int(size.width)).png"))
         }
         let l=studio.layout

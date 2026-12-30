@@ -1,4 +1,6 @@
 import AppKit
+import ImageIO
+import UniformTypeIdentifiers
 
 enum TinCodeError:LocalizedError {
     case message(String)
@@ -10,16 +12,32 @@ final class Layout {
     let doc:Snippet
     let rich:NSAttributedString
     let storage:NSTextStorage
-    let manager=NSLayoutManager()
-    let container=NSTextContainer()
+    let manager:NSLayoutManager
+    let container:NSTextContainer
     let size:NSSize
     let panel:NSRect
     let content:NSRect
     let rows:[TextRow]
     let step:CGFloat
-    init(_ snippet:Snippet){
+    init(_ snippet:Snippet,reusing previous:Layout?=nil){
         doc=snippet
         let s=snippet.style
+        // Colorless frame edits and export settings cannot change line wrapping.
+        if let old=previous {
+            let a=old.doc.style
+            if old.doc.code.utf8.elementsEqual(snippet.code.utf8),old.doc.lang==snippet.lang,
+               a.fontName==s.fontName,a.fontSize==s.fontSize,a.spacing==s.spacing,
+               a.themeName==s.themeName,a.overrides==s.overrides,a.numbers==s.numbers,
+               a.width==s.width,a.automatic==s.automatic,a.padding==s.padding,
+               a.dots==s.dots,a.caption==s.caption,a.start==s.start,
+               old.doc.title.isEmpty==snippet.title.isEmpty {
+                rich=old.rich;storage=old.storage;manager=old.manager;container=old.container
+                panel=old.panel;size=old.size;content=old.content;rows=old.rows;step=old.step
+                return
+            }
+        }
+        manager=NSLayoutManager()
+        container=NSTextContainer()
         let attr=Syntax.shared.rich(snippet.code,snippet.lang,s)
         rich=attr
         let st=NSTextStorage(attributedString:attr)
@@ -63,10 +81,13 @@ final class Layout {
         size=NSSize(width:max(w,width+horizontal),height:content.maxY+margin+s.padding)
         panel=NSRect(origin:.zero,size:size).insetBy(dx:s.padding,dy:s.padding)
     }
-    func draw(includeText:Bool=true,dirty:NSRect?=nil) {
+    func draw(includeText:Bool=true,dirty:NSRect?=nil, page:PageSlice?=nil,photoPixels:Int=1440) {
         let s=doc.style
+        let offset=page?.top ?? 0
+        let size=page?.size ?? self.size
+        let panel=NSRect(origin:.zero,size:size).insetBy(dx:s.padding,dy:s.padding)
         let t=s.theme
-        if s.backdrop == -4,let photo=doc.photo {photo.draw(in:NSRect(origin:.zero,size:size),style:s)}
+        if s.backdrop == -4,let photo=doc.photo {photo.draw(in:NSRect(origin:.zero,size:size),style:s,maxPixels:photoPixels)}
         else if let b=s.background {drawArt(b,in:NSRect(origin:.zero,size:size))}
         let path=NSBezierPath(roundedRect:panel,xRadius:s.radius,yRadius:s.radius)
         NSGraphicsContext.saveGraphicsState()
@@ -100,27 +121,34 @@ final class Layout {
         }
         let nums=NSFont.monospacedDigitSystemFont(ofSize:s.fontSize*0.84,weight:.regular)
         let numberAttrs:[NSAttributedString.Key:Any]=[.font:nums,.foregroundColor:t.fg.withAlphaComponent(0.46)]
+        let end=page?.bottom ?? content.height
         for row in rows {
-            let top=content.minY+row.y
+            if row.y>=end { break }
+            if row.y+row.height<=offset {continue}
+            let top=content.minY+max(row.y,offset)-offset
+            let visibleHeight=min(end,row.y+row.height)-max(offset,row.y)
             if let dirty=dirty,top>dirty.maxY || top+row.height<dirty.minY{continue}
             if !s.lines.isEmpty && s.emphasized(row.number){
                 t.fg.withAlphaComponent(0.09).setFill()
-                NSRect(x:panel.minX,y:top,width:panel.width,height:row.height).fill()
+                NSRect(x:panel.minX,y:top,width:panel.width,height:visibleHeight).fill()
                 NSColor(hex:t.colors[4]).setFill()
-                NSRect(x:panel.minX,y:top,width:3,height:row.height).fill()
+                NSRect(x:panel.minX,y:top,width:3,height:visibleHeight).fill()
             }
-            if s.numbers {
+            if s.numbers && row.y>=offset {
                 let str=String(row.number) as NSString
                 let wh=str.size(withAttributes:numberAttrs)
                 str.draw(at:NSPoint(x:content.minX-s.fontSize-wh.width,y:top+(step-wh.height)*0.5),withAttributes:numberAttrs)
             }
         }
         if includeText{
-            let range=manager.glyphRange(for:container)
-            manager.drawGlyphs(forGlyphRange:range,at:content.origin)
+            let range=page?.glyphs ?? manager.glyphRange(for:container)
+            manager.drawGlyphs(forGlyphRange:range,at:NSPoint(x:content.minX,y:content.minY-offset))
         }
     }
     func imageData(_ kind:FileKind,scale:Int)throws->Data {
+        try autoreleasepool { try encodeImage(kind,scale:scale) }
+    }
+    private func encodeImage(_ kind:FileKind,scale:Int)throws->Data {
         let w=Int(size.width)*scale, h=Int(size.height)*scale
         guard (1...4).contains(scale), w<=24000,h<=32000,w*h<=48_000_000,
             let ctx=CGContext(data:nil,width:w,height:h,bitsPerComponent:8,bytesPerRow:0,space:CGColorSpace(name:CGColorSpace.sRGB)!,bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)
@@ -132,12 +160,75 @@ final class Layout {
         if kind == .jpg {
             NSColor.white.setFill(); NSRect(origin:.zero,size:size).fill()
         }
-        draw()
+        draw(photoPixels:max(w,h))
         NSGraphicsContext.restoreGraphicsState()
         guard let image=ctx.makeImage() else{throw TinCodeError.message("Couldn’t create the image.")}
-        let rep=NSBitmapImageRep(cgImage:image)
-        guard let data=rep.representation(using:kind == .jpg ? .jpeg:.png,properties:[.compressionFactor:doc.style.jpegQuality]) else{throw TinCodeError.message("Couldn’t encode the image.")}
-        return data
+        let encoded=NSMutableData()
+        let format=kind == .jpg ? UTType.jpeg:UTType.png
+        guard let sink=CGImageDestinationCreateWithData(encoded,format.identifier as CFString,1,nil) else{
+            throw TinCodeError.message("Couldn’t create an image encoder.")
+        }
+        let options:[CFString:Any] = kind == .jpg ? [kCGImageDestinationLossyCompressionQuality:doc.style.jpegQuality]:[:]
+        CGImageDestinationAddImage(sink,image,options as CFDictionary)
+        guard CGImageDestinationFinalize(sink) else{throw TinCodeError.message("Couldn’t encode the image.")}
+        return encoded as Data
+    }
+
+    struct PageSlice {
+        let size:NSSize
+        let top:CGFloat
+        let bottom:CGFloat
+        let glyphs:NSRange
+    }
+    // Break only between visual lines, including wrapped lines. Never flatten the
+    // document into a bitmap or draw text from another page outside the crop.
+    func pages()->[PageSlice] {
+        let chrome=size.height-content.height
+        let available=max(4*step,max(1100,ceil(size.width*1.4142))-chrome)
+        var result=[PageSlice]()
+        var start:CGFloat=0
+        var first=0
+        func append(_ bottom:CGFloat,_ limit:Int) {
+            let paper=NSSize(width:size.width,height:ceil(chrome+bottom-start))
+            result.append(PageSlice(size:paper,top:start,bottom:bottom,glyphs:NSRange(location:first,length:limit-first)))
+            start=bottom;first=limit
+        }
+        let all=manager.glyphRange(for:container)
+        if content.height>available {
+            manager.enumerateLineFragments(forGlyphRange:all){_,rect,_,glyphs,_ in
+                if rect.maxY-start>available && rect.minY>start {append(rect.minY,glyphs.location)}
+            }
+        }
+        append(content.height,NSMaxRange(all))
+        return result
+    }
+    func pdf()throws->Data {
+        let data=NSMutableData()
+        let sheets=pages()
+        var media=CGRect(origin:.zero,size:sheets[0].size)
+        let metadata=[kCGPDFContextCreator as String:"TinCode", kCGPDFContextTitle as String:doc.title]
+        guard let target=CGDataConsumer(data:data),let pdf=CGContext(consumer:target,mediaBox:&media,metadata as CFDictionary) else {
+            throw TinCodeError.message("Couldn’t create a PDF document.")
+        }
+        for sheet in sheets {
+            autoreleasepool {
+                var r=CGRect(origin:.zero,size:sheet.size)
+                let box=Data(bytes:&r,count:MemoryLayout<CGRect>.size)
+                pdf.beginPDFPage([kCGPDFContextMediaBox as String:box] as CFDictionary)
+                pdf.saveGState()
+                pdf.translateBy(x:0,y:r.height)
+                pdf.scaleBy(x:1,y:-1)
+                NSGraphicsContext.saveGraphicsState()
+                NSGraphicsContext.current=NSGraphicsContext(cgContext:pdf,flipped:true)
+                draw(page:sheet,photoPixels:Int(2*max(r.width,r.height)))
+                NSGraphicsContext.restoreGraphicsState()
+                pdf.restoreGState()
+                pdf.endPDFPage()
+            }
+        }
+        pdf.closePDF()
+        guard data.length>0 else {throw TinCodeError.message("Couldn’t write this PDF.")}
+        return data as Data
     }
     func rtf()throws->Data {
         let a=NSMutableAttributedString(attributedString:rich)
@@ -181,6 +272,6 @@ final class Layout {
         return Data(html.utf8)
     }
     func export(_ kind:FileKind)throws->Data {
-        switch kind {case .html:return html();case .rtf:return try rtf();default:return try imageData(kind,scale:doc.style.scale)}
+        switch kind {case .pdf:return try pdf();case .html:return html();case .rtf:return try rtf();default:return try imageData(kind,scale:doc.style.scale)}
     }
 }

@@ -59,6 +59,10 @@ final class CodeText:NSTextView,NSTextViewDelegate {
         }
         textContainer?.size=NSSize(width:l.content.width,height:CGFloat.greatestFiniteMagnitude)
         frame=extendedFrame
+        if !replaced && a === ownerLayout?.rich && ownerLayout?.content == l.content {
+            ownerLayout=l
+            return
+        }
         if let st=textStorage{
             st.beginEditing()
             a.enumerateAttributes(in:NSRange(location:0,length:a.length)) { attrs,r,_ in st.setAttributes(attrs,range:r)}
@@ -117,21 +121,65 @@ final class Board:NSView{
         return false
     }
 }
+// Only the zoom controls subscribe to this state. Pinching never relays out the code.
+final class PreviewZoom:ObservableObject {
+    static let limits:ClosedRange<CGFloat> = 0.05...4
+    weak var stage:StageScroll?
+    @Published private(set) var manual:CGFloat?
+    @Published private(set) var fitScale:CGFloat=1
+    var scale:CGFloat {manual ?? stage?.drawnScale ?? fitScale}
+    func fit(){manual=nil;stage?.resize()}
+    func displayFit(_ z:CGFloat){
+        if fitScale != z {fitScale=z}
+    }
+    func set(_ requested:CGFloat,at point:NSPoint?=nil) {
+        guard requested.isFinite else{return}
+        let bounded=min(Self.limits.upperBound,max(Self.limits.lowerBound,requested))
+        if manual != bounded {
+            manual=bounded
+            stage?.resize(anchor:point)
+        }
+    }
+    func step(_ direction:Int) {
+        set((scale*100+CGFloat(direction)*10).rounded()/100)
+    }
+    func pinch(from initial:CGFloat, magnification:CGFloat, at point:NSPoint) {
+        set(initial*(1+magnification),at:point)
+    }
+}
+
 final class StageScroll:NSScrollView {
     let board=Board()
     let panel=PanelView()
     weak var studio:Studio?
-    var lastZoom:CGFloat=0
+    private(set) var drawnScale:CGFloat?
+    private var initialPinch:CGFloat=1
+    private var resizing=false
     override init(frame:NSRect){
         super.init(frame:frame)
         drawsBackground=false;contentView.drawsBackground=false
         hasHorizontalScroller=true;hasVerticalScroller=true;autohidesScrollers=true
         scrollerStyle = .overlay;horizontalScrollElasticity = .none;verticalScrollElasticity = .none
         board.addSubview(panel);documentView=board
+        // The document is manually scaled so that Fit and the gesture use identical bounds.
+        allowsMagnification=false
+        addGestureRecognizer(NSMagnificationGestureRecognizer(target:self,action:#selector(magnifyPreview(_:))))
     }
     required init?(coder:NSCoder){fatalError()}
+    @objc private func magnifyPreview(_ recognizer:NSMagnificationGestureRecognizer){
+        guard let zoom=studio?.preview else{return}
+        switch recognizer.state {
+        case .began:initialPinch=drawnScale ?? zoom.scale
+        case .changed,.ended:break
+        default:return
+        }
+        let loc=recognizer.location(in:contentView)
+        let point=NSPoint(x:loc.x-contentView.bounds.minX,y:loc.y-contentView.bounds.minY)
+        zoom.pinch(from:initialPinch,magnification:recognizer.magnification,at:point)
+    }
     func render(_ studio:Studio){
-        self.studio=studio;board.studio=studio;studio.editor=panel.editor;panel.editor.studio=studio
+        self.studio=studio;studio.preview.stage=self
+        board.studio=studio;studio.editor=panel.editor;panel.editor.studio=studio
         if panel.composition !== studio.layout {
             panel.composition=studio.layout
             panel.editor.configure(studio.layout)
@@ -140,25 +188,42 @@ final class StageScroll:NSScrollView {
         resize()
     }
     override func layout(){ super.layout();resize() }
-    func resize(){
-        guard let st=studio, let l=panel.composition,contentSize.width>20,contentSize.height>20 else{return}
+    func resize(anchor:NSPoint?=nil){
+        guard !resizing,let st=studio,let l=panel.composition,contentSize.width>20,contentSize.height>20 else{return}
+        resizing=true
+        defer {resizing=false}
         let area=contentSize
         let size=l.size
-        let fit=min((area.width-68)/size.width,(area.height-48)/size.height,1.45)
-        let z=st.zoom>0 ? st.zoom : max(min(0.60,(area.width-68)/size.width),fit,0.1)
+        let widthFit=(area.width-56)/size.width
+        let fit=max(0.05,min(widthFit,1.45,(area.height-40)/size.height))
+        let z=st.preview.manual ?? fit
         let w=size.width*z,h=size.height*z
-        let b=NSSize(width:max(area.width,ceil(w)+48),height:max(area.height,ceil(h)+48))
-        if board.frame.size != b {board.setFrameSize(b)}
+        let b=NSSize(width:max(area.width,ceil(w)+40),height:max(area.height,ceil(h)+40))
+        let point=anchor ?? NSPoint(x:area.width/2,y:area.height/2)
+        let old=drawnScale
+        let origin=contentView.bounds.origin
+        let before=panel.frame
         let f=NSRect(x:floor((b.width-w)/2),y:floor((b.height-h)/2),width:w,height:h)
+        if board.frame.size != b {board.setFrameSize(b)}
         if panel.frame != f || panel.bounds.size != size {
             panel.frame=f;panel.bounds=NSRect(origin:.zero,size:size)
             panel.needsDisplay=true
         }
-        if lastZoom != z {
-            lastZoom=z
+        if let old=old,old != z,old>0 {
+            // Keep the same point of the snippet under the pointer, clamped at the edges.
+            var next=NSPoint(x:f.minX+(origin.x+point.x-before.minX)*z/old-point.x,
+                             y:f.minY+(origin.y+point.y-before.minY)*z/old-point.y)
+            if st.preview.manual==nil {next = .zero}
+            next.x=min(max(0,next.x),max(0,b.width-area.width))
+            next.y=min(max(0,next.y),max(0,b.height-area.height))
+            contentView.scroll(to:next)
+            reflectScrolledClipView(contentView)
+        }
+        drawnScale=z
+        if st.preview.manual == nil && st.preview.fitScale != z {
             DispatchQueue.main.async{[weak self] in
-                guard let self=self,let st=self.studio else{return}
-                if st.actualZoom != self.lastZoom{st.actualZoom=self.lastZoom}
+                guard let self=self,let st=self.studio,st.preview.manual==nil,let z=self.drawnScale else{return}
+                st.preview.displayFit(z)
             }
         }
     }
@@ -167,4 +232,13 @@ struct Stage:NSViewRepresentable {
     @ObservedObject var studio:Studio
     func makeNSView(context:Context)->StageScroll {StageScroll()}
     func updateNSView(_ view:StageScroll,context:Context){view.render(studio)}
+}
+
+// Limit window dragging to unused toolbar space, outside buttons and text fields.
+struct DragSpace:NSViewRepresentable {
+    class Handle:NSView {
+        override func mouseDown(with event:NSEvent) {window?.performDrag(with:event)}
+    }
+    func makeNSView(context:Context)->NSView {Handle()}
+    func updateNSView(_ view:NSView,context:Context){}
 }
