@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")"
 build="${BUILD_DIR:-$PWD/.build}"
-target="$(uname -m)-apple-macos14.0"
+target="arm64-apple-macos14.0"
 res="$build/TinCedor.app/Contents/Resources"
 bin="$build/TinCedor.app/Contents/MacOS/TinCedor"
 mkdir -p "$res" "$build/TinCedor.app/Contents/MacOS" "$build/TinCedor.iconset" "$build/cache"

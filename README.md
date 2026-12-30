@@ -1,10 +1,8 @@
 # <img src="docs/icon.png" alt="" width="44" align="center"> TinCedor
 
-**English** · [Tiếng Việt](README.vi.md)
+Turn source code into an image for a slide, a blog post, or a README. TinCedor runs natively on Macs with Apple silicon. Edit directly in the preview, choose a theme, and copy a PNG without leaving the app. All processing happens on your Mac.
 
-Turn source code into an image for a slide, a blog post, or a README. TinCedor is a native macOS app with an English interface. Edit directly in the preview, choose a theme, and copy a PNG without leaving the app. All processing happens on your Mac.
-
-**[Download TinCedor 1.3.1 for Mac (.dmg)](https://github.com/BuiNguyenTin/TinCedor/releases/download/v1.3.1/TinCedor-1.3.1.dmg)** · macOS 14 Sonoma or later · Apple silicon and Intel
+**[Download TinCedor 1.3.2 (.dmg)](https://github.com/BuiNguyenTin/TinCedor/releases/download/v1.3.2/TinCedor-1.3.2-arm64.dmg)** · Apple silicon only (arm64) · macOS 14 Sonoma or later
 
 [Install](#install) · [Build from source](#build) · [Create a snippet](#snippet) · [Keyboard shortcuts](#keys) · [Tests](#tests) · [Source guide](#source)
 
@@ -15,7 +13,9 @@ Turn source code into an image for a slide, a blog post, or a README. TinCedor i
 <a id="install"></a>
 ## Install on macOS
 
-1. Download **[TinCedor-1.3.1.dmg](https://github.com/BuiNguyenTin/TinCedor/releases/download/v1.3.1/TinCedor-1.3.1.dmg)**. You do not need Xcode. If upgrading, save your work and quit TinCedor first.
+Open **Apple menu → About This Mac** to confirm your Mac uses Apple silicon and runs macOS 14 or later.
+
+1. Download **[TinCedor-1.3.2-arm64.dmg](https://github.com/BuiNguyenTin/TinCedor/releases/download/v1.3.2/TinCedor-1.3.2-arm64.dmg)**. You do not need Xcode. If upgrading, save your work and quit TinCedor first.
 2. Double-click the DMG in **Downloads**. In the window that opens, drag **TinCedor.app** onto **Applications**. Choose **Replace** if you are updating an older copy.
 3. Wait for the copy to finish. In Finder, eject **TinCedor**, then open **Applications → TinCedor**.
 
@@ -24,10 +24,10 @@ Turn source code into an image for a slide, a blog post, or a README. TinCedor i
 <details>
 <summary>Verify the download with SHA-256</summary>
 
-Run this in Terminal and compare the result with the checksum in the [v1.3.1 release notes](https://github.com/BuiNguyenTin/TinCedor/releases/tag/v1.3.1). If the values differ, discard the file.
+Run this in Terminal and compare the result with the checksum in the [v1.3.2 release notes](https://github.com/BuiNguyenTin/TinCedor/releases/tag/v1.3.2). If the values differ, discard the file.
 
 ```sh
-shasum -a 256 ~/Downloads/TinCedor-1.3.1.dmg
+shasum -a 256 ~/Downloads/TinCedor-1.3.2-arm64.dmg
 ```
 
 </details>
@@ -35,7 +35,7 @@ shasum -a 256 ~/Downloads/TinCedor-1.3.1.dmg
 <a id="build"></a>
 ## Build from source
 
-TinCedor targets **macOS 14 or later**. Version 1.3.1 was tested on Apple Silicon with Swift 6.4.4 and macOS SDK 27.3. Install the Xcode Command Line Tools or Xcode for the Swift compiler and macOS SDK. For Apple Shortcuts metadata, the build script looks for Xcode at `/Applications/Xcode.app`.
+Build on an **Apple silicon Mac**. Both the app and the tests target `arm64` and macOS 14 or later. Install the Xcode Command Line Tools or Xcode for the Swift compiler and macOS SDK. For Apple Shortcuts metadata, the build script looks for Xcode at `/Applications/Xcode.app`.
 
 ```sh
 git clone https://github.com/BuiNguyenTin/TinCedor.git
@@ -50,7 +50,7 @@ open .build/TinCedor.app
 
 To keep the app in Applications, run `open .build` and drag **TinCedor.app** to Applications in Finder. The build is signed locally (ad hoc) and has not been notarized by Apple.
 
-To build the universal installer, run [`./package-dmg.command`](package-dmg.command). It compiles both architectures, signs the app locally, verifies the disk image and prints the SHA-256 checksum. The output is `.build/TinCedor-1.3.1.dmg`.
+To create the installer, run [`./package-dmg.command`](package-dmg.command). It checks that the app contains only `arm64` code, verifies the local signature and disk image, and prints the SHA-256 checksum. The output is `.build/TinCedor-1.3.2-arm64.dmg`.
 
 **Upgrading from TinCode** — Save any work in the old app before closing it. Open **TinCedor.app** with the bright turquoise icon. On first launch, TinCedor imports your saved appearance. If you pinned the previous app to the Dock, replace its shortcut with TinCedor.
 
