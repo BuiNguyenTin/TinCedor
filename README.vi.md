@@ -13,7 +13,7 @@
 <a id="build"></a>
 ## Biên dịch và mở ứng dụng
 
-Đích triển khai là **macOS 14 trở lên**. Bản 1.3 đã được kiểm thử trên Apple Silicon với Swift 6.4.4 và macOS SDK 27.3. Cần bộ công cụ dòng lệnh của Xcode hoặc Xcode có sẵn trình biên dịch Swift và SDK macOS. Để tạo tác vụ cho ứng dụng Phím tắt, hãy cài Xcode tại `/Applications/Xcode.app`.
+Đích triển khai là **macOS 14 trở lên**. Bản 1.3.1 đã được kiểm thử trên Apple Silicon với Swift 6.4.4 và macOS SDK 27.3. Cần bộ công cụ dòng lệnh của Xcode hoặc Xcode có sẵn trình biên dịch Swift và SDK macOS. Để tạo tác vụ cho ứng dụng Phím tắt, hãy cài Xcode tại `/Applications/Xcode.app`.
 
 ```sh
 git clone https://github.com/BuiNguyenTin/TinCedor.git
@@ -58,6 +58,8 @@ Nếu muốn chạy ví dụ Swift trong một tệp riêng, thêm `import Found
 Giả sử đoạn mã được trích từ dòng 40 của một tệp. Bật **Line numbers**, mở **More Settings** và đặt dòng bắt đầu là `40`. Nhập `41, 43-45` để làm nổi bật dòng 41 và các dòng từ 43 đến 45. Khi dòng dài tự ngắt, số ở lề vẫn khớp với dòng mã gốc. Trường tên tệp cạnh tên ngôn ngữ chỉ đổi tiêu đề trên ảnh.
 
 ### Chọn định dạng
+
+Khi xuất PNG hoặc JPEG, **Resolution** hiển thị kích thước ảnh theo pixel ở tỉ lệ đang chọn (1× đến 4×). Riêng với JPEG, kéo thanh **Quality** để chỉnh chất lượng từ 40% đến 100%.
 
 | Định dạng | Khi nào nên dùng | Lưu ý |
 | --- | --- | --- |

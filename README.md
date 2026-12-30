@@ -13,7 +13,7 @@ Turn source code into an image for a slide, a blog post, or a README. TinCedor i
 <a id="build"></a>
 ## Build and run
 
-TinCedor targets **macOS 14 or later**. Version 1.3 was tested on Apple Silicon with Swift 6.4.4 and macOS SDK 27.3. Install the Xcode Command Line Tools or Xcode for the Swift compiler and macOS SDK. For Apple Shortcuts metadata, the build script looks for Xcode at `/Applications/Xcode.app`.
+TinCedor targets **macOS 14 or later**. Version 1.3.1 was tested on Apple Silicon with Swift 6.4.4 and macOS SDK 27.3. Install the Xcode Command Line Tools or Xcode for the Swift compiler and macOS SDK. For Apple Shortcuts metadata, the build script looks for Xcode at `/Applications/Xcode.app`.
 
 ```sh
 git clone https://github.com/BuiNguyenTin/TinCedor.git
@@ -56,6 +56,8 @@ The sidebar button beside **Copy Image** hides the inspector. Open **More Settin
 If your excerpt starts at line 40 of a longer file, turn on **Line numbers**, open **More Settings**, and set the first number to `40`. Enter `41, 43-45` to highlight those four lines. Wrapped lines keep their original numbering. Edit the filename at the top to change the caption without renaming the source file.
 
 ### Choose an export format
+
+For PNG and JPEG, **Resolution** shows the pixel dimensions at the selected scale (1× to 4×). For JPEG, use **Quality** to adjust compression from 40% to 100%.
 
 | Format | Best for | Details |
 | --- | --- | --- |

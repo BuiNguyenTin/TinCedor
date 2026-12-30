@@ -140,10 +140,18 @@ struct SavePanel:View{
             Heading("Export Format")
             Picker("",selection:$m.doc.style.kind){ForEach(FileKind.allCases,id:\.self){k in Text(k.rawValue).tag(k)}}.labelsHidden().pickerStyle(.segmented)
             if m.doc.style.kind.image {
-                HStack{Text("Resolution");Spacer();Text(resolution(m)).foregroundStyle(muted).monospacedDigit()}
+                HStack {
+                    Text("Resolution")
+                    Spacer()
+                    Text(resolution(m)).foregroundStyle(brandAccent).monospacedDigit()
+                }
                 Picker("",selection:$m.doc.style.scale){ForEach(1...4,id:\.self){i in Text("\(i)×").tag(i)}}.labelsHidden().pickerStyle(.segmented)
                 if m.doc.style.kind == .jpg {
-                    HStack{Text("Quality");Slider(value:$m.doc.style.jpegQuality,in:0.4...1);Text("\(Int(m.doc.style.jpegQuality*100))%")}
+                    HStack {
+                        Text("Quality")
+                        Slider(value:$m.doc.style.jpegQuality,in:0.4...1)
+                        Text("\(Int(m.doc.style.jpegQuality*100))%").foregroundStyle(brandAccent).monospacedDigit()
+                    }
                     if m.doc.style.backdrop == -1 {Text("JPEG replaces transparency with white.").foregroundStyle(muted)}
                 }
             } else if m.doc.style.kind == .pdf {
@@ -158,7 +166,10 @@ struct SavePanel:View{
                 Spacer()
                 Button("Export "+m.doc.style.kind.rawValue+"…"){dismiss();DispatchQueue.main.async{m.export()}}.buttonStyle(Key(prominent:true))
             }
-        }.padding(18).frame(width:334)
+        }
+        // The popover inherits the dark text of the turquoise Export button.
+        .foregroundStyle(ink)
+        .padding(18).frame(width:334)
     }
 }
 func resolution(_ m:Studio)->String {
