@@ -1,50 +1,92 @@
 import Cocoa
-let a=NSApplication.shared
-func point(_ x:CGFloat,_ y:CGFloat)->CGPoint{CGPoint(x:x,y:y)}
-func mark(_ n:Int,_ inset:Bool,_ path:String)throws{
-    let cx=CGContext(data:nil,width:n,height:n,bitsPerComponent:8,bytesPerRow:0,space:CGColorSpace(name:CGColorSpace.sRGB)!,bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)!
-    cx.scaleBy(x:CGFloat(n)/1024,y:CGFloat(n)/1024)
-    if inset{cx.translateBy(x:100,y:100);cx.scaleBy(x:824/1024,y:824/1024)}
-    let outline=CGPath(roundedRect:CGRect(x:0,y:0,width:1024,height:1024),cornerWidth:230,cornerHeight:230,transform:nil)
-    if inset && n >= 64 {
-        // Shadow parameters are in device pixels and must fit the transparent margin.
-        let scale = CGFloat(n) / 1024
-        cx.saveGState()
-        cx.setShadow(offset:CGSize(width:0,height:-14*scale),blur:32*scale,color:NSColor.black.withAlphaComponent(0.28).cgColor)
-        cx.addPath(outline);cx.fillPath();cx.restoreGState()
-    }
-    cx.addPath(outline);cx.clip()
-    // Deterministic gradient stops compress well at Retina sizes.
-    cx.saveGState()
-    cx.translateBy(x:200,y:1024)
-    cx.rotate(by:atan2(-1024.0,650.0))
-    cx.setShouldAntialias(false)
-    for i in -1...255 {
-        let t=CGFloat(max(i,0))/255
-        // Pale mint to cyan to sky blue. Keep the lower edge bright on a dark Dock.
-        let red = t < 0.5 ? 0.72-t*0.88 : 0.28+(t-0.5)*0.05
-        let green = t < 0.5 ? 1-t*0.14 : 0.93-(t-0.5)*0.52
-        let blue = t < 0.5 ? 0.88+t*0.08 : 0.92+(t-0.5)*0.16
-        cx.setFillColor(red:red,green:green,blue:blue,alpha:1)
-        cx.fill(CGRect(x:i<0 ? -2048:CGFloat(i)*4.74,y:-2048,width:(i<0 || i==255) ? 2050:5.0,height:4096))
-    }
-    cx.restoreGState()
-    // The clip keeps the light rim inside the silhouette, including at 16 pt.
-    cx.setStrokeColor(red:0.92,green:1,blue:1,alpha:0.78)
-    cx.setLineWidth(n <= 32 ? 76 : 38)
-    cx.addPath(outline);cx.strokePath()
-    cx.setLineJoin(.round);cx.setLineCap(.round)
-    cx.setStrokeColor(red:0.035,green:0.137,blue:0.259,alpha:1)
-    cx.setLineWidth(n <= 32 ? 102 : 90)
-    cx.addLines(between:[point(308,676),point(148,512),point(308,348)])
-    cx.strokePath()
-    cx.addLines(between:[point(716,676),point(876,512),point(716,348)])
-    cx.strokePath()
-    cx.addLines(between:[point(430,235),point(594,789)])
-    cx.strokePath()
-    let rep=NSBitmapImageRep(cgImage:cx.makeImage()!)
-    try rep.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:path))
+
+// A graphite tile and two sheets, like TinPDF, with a cyan code sheet for TinCedor.
+let sRGB = CGColorSpace(name: CGColorSpace.sRGB)!
+
+func color(_ hex: Int, alpha: CGFloat = 1) -> CGColor {
+    let channels = [16, 8, 0].map { CGFloat((hex >> $0) & 255) / 255 }
+    return CGColor(colorSpace: sRGB, components: channels + [alpha])!
 }
+
+func mark(_ n: Int, _ dock: Bool, _ path: String) throws {
+    let ctx = CGContext(data: nil, width: n, height: n, bitsPerComponent: 8, bytesPerRow: 0,
+                        space: sRGB, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    // The toolbar mark fills its frame. Dock icons include the standard transparent margin.
+    let scale = CGFloat(n) / (dock ? 1024 : 840)
+    let compact = n <= 32 || !dock
+    ctx.scaleBy(x: scale, y: scale)
+    if !dock { ctx.translateBy(x: -92, y: -92) }
+
+    func sheet(_ rect: CGRect, radius: CGFloat, top: Int, bottom: Int, base: Bool = false) {
+        let shape = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+        if n >= 64 && (!base || dock) {
+            ctx.saveGState()
+            ctx.setShadow(offset: CGSize(width: 0, height: -10 * scale), blur: 21 * scale,
+                          color: color(0x000000, alpha: base ? 0.36 : 0.22))
+            ctx.addPath(shape)
+            ctx.setFillColor(color(bottom))
+            ctx.fillPath()
+            ctx.restoreGState()
+        }
+        ctx.saveGState()
+        ctx.addPath(shape)
+        ctx.clip()
+        // Use solid strips to avoid dither noise that inflates the Retina PNGs.
+        let dx = rect.width * 0.46, dy = -rect.height
+        let length = hypot(dx, dy)
+        let start = color(top).components!, end = color(bottom).components!
+        ctx.translateBy(x: rect.minX + 0.27 * rect.width, y: rect.maxY)
+        ctx.rotate(by: atan2(dy, dx))
+        ctx.setShouldAntialias(false)
+        let extent = hypot(rect.width, rect.height)
+        for i in 0...255 {
+            let t = CGFloat(i) / 255
+            func channel(_ c: Int) -> CGFloat { start[c] + (end[c] - start[c]) * t }
+            ctx.setFillColor(red: channel(0), green: channel(1), blue: channel(2), alpha: 1)
+            let left = i == 0 ? -extent : length * CGFloat(i) / 256
+            let right = i == 255 ? extent : length * CGFloat(i + 1) / 256
+            ctx.fill(CGRect(x: left, y: -extent, width: right - left + 0.5, height: 2 * extent))
+        }
+        ctx.restoreGState()
+
+        // Keep the rim visible against a dark Dock even at 1x.
+        ctx.addPath(shape)
+        ctx.setStrokeColor(color(0xFFFFFF, alpha: base ? 0.34 : 0.23))
+        ctx.setLineWidth(max(3, (base ? 0.85 : 0.42) / scale))
+        ctx.strokePath()
+    }
+
+    sheet(CGRect(x: 92, y: 92, width: 840, height: 840), radius: 190,
+          top: 0x404D57, bottom: 0x0E1115, base: true)
+    ctx.saveGState()
+    ctx.translateBy(x: 464, y: 540)
+    ctx.rotate(by: 0.21)
+    sheet(CGRect(x: -218, y: -265, width: 410, height: 520), radius: 56,
+          top: 0x45BDBE, bottom: 0x164779)
+    ctx.restoreGState()
+
+    // Give the code symbol extra room in the smallest representations.
+    ctx.translateBy(x: compact ? 538 : 557, y: 478)
+    if compact { ctx.scaleBy(x: 1.14, y: 1.06) }
+    sheet(CGRect(x: -234, y: -260, width: 468, height: 520), radius: 56,
+          top: 0xA4FFF3, bottom: 0x35B8FA)
+    ctx.setLineJoin(.round)
+    ctx.setLineCap(.round)
+    ctx.setLineWidth(n == 16 ? 57 : (compact ? 49 : 45))
+    ctx.setStrokeColor(color(0x0D2B3B))
+    for side: CGFloat in [-1, 1] {
+        ctx.move(to: CGPoint(x: side * 108, y: 76))
+        ctx.addLine(to: CGPoint(x: side * 179, y: 0))
+        ctx.addLine(to: CGPoint(x: side * 108, y: -76))
+    }
+    ctx.move(to: CGPoint(x: -36, y: -128))
+    ctx.addLine(to: CGPoint(x: 36, y: 128))
+    ctx.strokePath()
+
+    let rep = NSBitmapImageRep(cgImage: ctx.makeImage()!)
+    try rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: path))
+}
+
 let folder=CommandLine.arguments[1]
 for n in [16,32,128,256,512] {
     for k in 1...2 {
